@@ -203,6 +203,7 @@ class MainActivity : ComponentActivity() {
                         MainScreen(
                             initialPage = selectedMainPage,
                             moduleViewModel = moduleViewModel,
+                            enablePagerSwipe = uiState.enablePagerSwipe,
                             pagerInterceptionMode = uiState.pagerInterceptionMode,
                             onPageChanged = viewModel::setSelectedMainPage,
                         )
@@ -308,6 +309,7 @@ val LocalMainPagerState = staticCompositionLocalOf<MainPagerState> { error("Loca
 fun MainScreen(
     initialPage: Int = 0,
     moduleViewModel: ModuleViewModel,
+    enablePagerSwipe: Boolean = true,
     pagerInterceptionMode: Int = PagerInterceptionMode.CrossAxis.ordinal,
     onPageChanged: (Int) -> Unit = {},
 ) {
@@ -407,7 +409,7 @@ fun MainScreen(
                 state = mainPagerState.pagerState,
                 beyondViewportPageCount = if (contentReady) 3 else 0,
                 overscrollEffect = null,
-                userScrollEnabled = isFullFeatured,
+                userScrollEnabled = isFullFeatured && enablePagerSwipe,
                 pageNestedScrollConnection = if (interceptPagerGestures) {
                     PagerGestureNestedScrollConnection
                 } else {

@@ -74,6 +74,10 @@ class SettingsRepositoryImpl : SettingsRepository {
         get() = prefs.getBoolean("enable_swipe_dismiss", true)
         set(value) = prefs.edit { putBoolean("enable_swipe_dismiss", value) }
 
+    override var enablePagerSwipe: Boolean
+        get() = prefs.getBoolean("enable_pager_swipe", true)
+        set(value) = prefs.edit { putBoolean("enable_pager_swipe", value) }
+
     override var pagerInterceptionMode: Int
         get() = prefs.getInt("pager_interception_mode", 1).let { if (it == 1) 1 else 0 }
         set(value) = prefs.edit { putInt("pager_interception_mode", if (value == 1) 1 else 0) }

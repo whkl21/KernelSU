@@ -212,6 +212,15 @@ fun ColorPaletteScreenMaterial2(
                             )
                         }
                         add {
+                            Md2SwitchItem(
+                                icon = Icons.Rounded.ViewCarousel,
+                                title = stringResource(R.string.settings_enable_pager_swipe),
+                                summary = stringResource(R.string.settings_enable_pager_swipe_summary),
+                                checked = uiState.enablePagerSwipe,
+                                onCheckedChange = actions.onSetEnablePagerSwipe,
+                            )
+                        }
+                        add {
                             Md2DropdownItem(
                                 icon = Icons.Rounded.ViewCarousel,
                                 title = stringResource(R.string.settings_pager_gesture_mode),
@@ -220,6 +229,7 @@ fun ColorPaletteScreenMaterial2(
                                     stringResource(R.string.settings_pager_gesture_cross_axis),
                                 ),
                                 selectedIndex = uiState.pagerInterceptionMode,
+                                enabled = uiState.enablePagerSwipe,
                                 onItemSelected = actions.onSetPagerInterceptionMode,
                             )
                         }

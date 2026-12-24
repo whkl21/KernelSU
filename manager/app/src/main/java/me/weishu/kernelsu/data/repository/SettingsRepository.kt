@@ -10,6 +10,7 @@ interface SettingsRepository {
     var colorSpec: String
     var enablePredictiveBack: Boolean
     var enableSwipeDismiss: Boolean
+    var enablePagerSwipe: Boolean
     var pagerInterceptionMode: Int
     var enableNavigationBadge: Boolean
     var navigationRailExpanded: Boolean

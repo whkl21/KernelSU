@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.ui.component.material2
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
@@ -71,14 +72,19 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
+import me.weishu.kernelsu.ui.component.material.trackPressPosition
 import me.weishu.kernelsu.ui.theme.LocalMd2ExtendedColors
 
 @Composable
@@ -252,6 +258,7 @@ fun Md2Card(
     backgroundColor: Color = LocalMd2ExtendedColors.current.cardColor,
     contentColor: Color = MaterialTheme.colors.onSurface,
     shape: Shape = RoundedCornerShape(4.dp),
+    border: BorderStroke? = BorderStroke(1.dp, LocalMd2ExtendedColors.current.cardBorder),
     elevation: Dp = 2.dp,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
@@ -284,6 +291,7 @@ fun Md2Card(
         shape = shape,
         backgroundColor = backgroundColor,
         contentColor = contentColor,
+        border = border,
         elevation = elevation,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -489,6 +497,7 @@ fun Md2DropdownItem(
 ) {
     val haptic = LocalHapticFeedback.current
     var expanded by remember { mutableStateOf(false) }
+    var anchorOffset by remember { mutableStateOf(IntOffset.Zero) }
     val safeIndex = if (items.isNotEmpty()) selectedIndex.coerceIn(0, items.lastIndex) else -1
 
     Box(modifier = modifier) {
@@ -497,6 +506,7 @@ fun Md2DropdownItem(
             summary = summary,
             icon = icon,
             enabled = enabled,
+            modifier = Modifier.trackPressPosition { anchorOffset = it.round() },
             onClick = {
                 haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
                 expanded = true
@@ -513,38 +523,48 @@ fun Md2DropdownItem(
                 )
             },
         )
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
+        Box(
+            modifier = Modifier.layout { measurable, constraints ->
+                val placeable = measurable.measure(Constraints())
+                val width = if (constraints.hasBoundedWidth) constraints.maxWidth else 0
+                layout(width, 0) {
+                    placeable.place(anchorOffset.x, anchorOffset.y)
+                }
+            }
         ) {
-            items.forEachIndexed { index, label ->
-                DropdownMenuItem(
-                    onClick = {
-                        expanded = false
-                        if (index in items.indices) {
-                            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                            onItemSelected(index)
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+            ) {
+                items.forEachIndexed { index, label ->
+                    DropdownMenuItem(
+                        onClick = {
+                            expanded = false
+                            if (index in items.indices) {
+                                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                onItemSelected(index)
+                            }
                         }
-                    }
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.body1,
-                            color = if (index == safeIndex) MaterialTheme.colors.primary else MaterialTheme.colors.onSurface,
-                            modifier = Modifier.weight(1f),
-                        )
-                        if (index == safeIndex) {
-                            Icon(
-                                imageVector = Icons.Filled.Check,
-                                contentDescription = null,
-                                tint = MaterialTheme.colors.primary,
-                                modifier = Modifier.size(18.dp),
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.body1,
+                                color = if (index == safeIndex) MaterialTheme.colors.primary else MaterialTheme.colors.onSurface,
+                                modifier = Modifier.weight(1f),
                             )
+                            if (index == safeIndex) {
+                                Icon(
+                                    imageVector = Icons.Filled.Check,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colors.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
                         }
                     }
                 }

@@ -38,6 +38,7 @@ data class Md2ExtendedColors(
     val appBarColor: Color,
     val onAppBarColor: Color,
     val cardColor: Color,
+    val cardBorder: Color,
     val subtleSurface: Color,
     val secondaryText: Color,
     val divider: Color,
@@ -56,6 +57,7 @@ val LocalMd2ExtendedColors = staticCompositionLocalOf {
         appBarColor = ClassicMd2PrimaryLight,
         onAppBarColor = Color.White,
         cardColor = Color.White,
+        cardBorder = Color(0x1F000000),
         subtleSurface = Color(0xFFF1F3F4),
         secondaryText = Color(0xFF616161),
         divider = Color(0x1F000000),
@@ -171,6 +173,7 @@ private fun buildMaterial2Colors(
             appBarColor = appBarColor,
             onAppBarColor = Color(0xFFEDEDED),
             cardColor = if (isAmoled) Color(0xFF121212) else Color(0xFF1E1E1E),
+            cardBorder = if (isAmoled) Color(0x26FFFFFF) else Color(0x14FFFFFF),
             subtleSurface = if (isAmoled) Color(0xFF181818) else Color(0xFF282828),
             secondaryText = Color(0xFFB3B3B3),
             divider = Color(0x26FFFFFF),
@@ -189,7 +192,7 @@ private fun buildMaterial2Colors(
             seedColor
         }
         val primaryVariant = lerp(primary, Color.Black, 0.22f)
-        val background = Color(0xFFFAFAFA)
+        val background = Color(0xFFF2F3F5)
         val surface = Color.White
         val error = Color(0xFFB00020)
         val onPrimary = contrastContentColor(primary)
@@ -213,7 +216,8 @@ private fun buildMaterial2Colors(
             appBarColor = primary,
             onAppBarColor = onPrimary,
             cardColor = Color.White,
-            subtleSurface = Color(0xFFF0F0F0),
+            cardBorder = Color(0x1F000000),
+            subtleSurface = Color(0xFFECEFF1),
             secondaryText = Color(0xFF616161),
             divider = Color(0x1F000000),
             statusActiveContainer = lerp(Color.White, primary, 0.12f),

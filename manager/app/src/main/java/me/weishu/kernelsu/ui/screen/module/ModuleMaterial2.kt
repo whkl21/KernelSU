@@ -13,17 +13,21 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,7 +41,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.AlertDialog
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.DropdownMenu
@@ -52,6 +55,7 @@ import androidx.compose.material.SnackbarDuration
 import androidx.compose.material.SnackbarHost
 import androidx.compose.material.SnackbarHostState
 import androidx.compose.material.SnackbarResult
+import androidx.compose.material.Surface
 import androidx.compose.material.Switch
 import androidx.compose.material.Text
 import androidx.compose.material.TextButton
@@ -97,6 +101,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -488,8 +493,10 @@ private fun Md2ModuleItem(
     val hasDescription = module.description.isNotBlank()
     val maxLinesLimit = LocalModuleDescriptionMaxLines.current
     var expanded by rememberSaveable(module.id) { mutableStateOf(false) }
+    var descriptionCanExpand by rememberSaveable(module.id) { mutableStateOf(true) }
     val canOpenWebUi = module.hasWebUi && !module.remove && module.enabled
     val textDecoration = if (!module.remove) null else TextDecoration.LineThrough
+    val descriptionInteractionSource = remember { MutableInteractionSource() }
 
     Md2Card(
         modifier = Modifier.fillMaxWidth(),
@@ -502,7 +509,7 @@ private fun Md2ModuleItem(
             }
         },
     ) {
-        Column(modifier = Modifier.padding(16.dp, 14.dp, 16.dp, 8.dp)) {
+        Column(modifier = Modifier.padding(16.dp, 14.dp, 16.dp, 12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
@@ -540,16 +547,28 @@ private fun Md2ModuleItem(
 
             if (hasDescription) {
                 Spacer(Modifier.height(8.dp))
-                Text(
+                ExpandableDescriptionText(
                     text = module.description,
-                    style = MaterialTheme.typography.body2,
-                    color = ext.secondaryText,
-                    textDecoration = textDecoration,
-                    maxLines = if (expanded) Int.MAX_VALUE else maxLinesLimit,
-                    overflow = TextOverflow.Ellipsis,
+                    expanded = expanded,
+                    maxLinesLimit = maxLinesLimit,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { expanded = !expanded },
+                        .then(
+                            if (canOpenWebUi && descriptionCanExpand && !expanded) {
+                                Modifier.clickable(
+                                    interactionSource = descriptionInteractionSource,
+                                    indication = null,
+                                ) {
+                                    expanded = true
+                                }
+                            } else {
+                                Modifier
+                            }
+                        ),
+                    color = ext.secondaryText,
+                    style = MaterialTheme.typography.body2,
+                    textDecoration = textDecoration,
+                    onCanExpandChange = { descriptionCanExpand = it },
                 )
             }
 
@@ -575,11 +594,12 @@ private fun Md2ModuleItem(
 
             Spacer(Modifier.height(10.dp))
             Md2Divider()
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(10.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 val hasUpdate = updateUrl.isNotEmpty()
                 val actionButtonsEnabled = !module.remove && module.enabled
@@ -589,7 +609,7 @@ private fun Md2ModuleItem(
                     enter = fadeIn(),
                     exit = fadeOut(),
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (module.hasActionScript) {
                             Md2ModuleActionChip(
                                 icon = Icons.Outlined.PlayArrow,
@@ -620,32 +640,62 @@ private fun Md2ModuleItem(
                 Spacer(Modifier.weight(1f))
 
                 if (hasUpdate) {
-                    TextButton(
+                    val showUpdateLabel = !module.hasActionScript || !module.hasWebUi
+                    OutlinedButton(
                         enabled = !module.remove,
                         onClick = onUpdate,
+                        shape = RoundedCornerShape(4.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colors.primary.copy(alpha = 0.45f)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            backgroundColor = MaterialTheme.colors.primary.copy(alpha = 0.06f),
+                            contentColor = MaterialTheme.colors.primary,
+                        ),
+                        contentPadding = if (showUpdateLabel) {
+                            PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                        } else {
+                            PaddingValues(horizontal = 10.dp, vertical = 0.dp)
+                        },
+                        modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 36.dp),
                     ) {
                         Icon(Icons.Outlined.Download, null, modifier = Modifier.size(18.dp))
-                        if (!module.hasActionScript || !module.hasWebUi) {
-                            Spacer(Modifier.width(4.dp))
-                            Text(stringResource(R.string.module_update))
+                        if (showUpdateLabel) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.module_update),
+                                style = MaterialTheme.typography.button,
+                            )
                         }
                     }
                 }
 
-                TextButton(
+                val uninstallColor = if (module.remove) MaterialTheme.colors.primary else MaterialTheme.colors.error
+                val showUninstallLabel = !module.hasActionScript || !module.hasWebUi
+                OutlinedButton(
                     onClick = onUninstallClicked,
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = if (module.remove) MaterialTheme.colors.primary else MaterialTheme.colors.error,
+                    shape = RoundedCornerShape(4.dp),
+                    border = BorderStroke(1.dp, uninstallColor.copy(alpha = 0.5f)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        backgroundColor = uninstallColor.copy(alpha = 0.06f),
+                        contentColor = uninstallColor,
                     ),
+                    contentPadding = if (showUninstallLabel) {
+                        PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                    } else {
+                        PaddingValues(horizontal = 10.dp, vertical = 0.dp)
+                    },
+                    modifier = Modifier.defaultMinSize(minWidth = 44.dp, minHeight = 36.dp),
                 ) {
                     Icon(
                         imageVector = if (module.remove) Icons.Outlined.Restore else Icons.Outlined.Delete,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
-                    if (!module.hasActionScript || !module.hasWebUi) {
-                        Spacer(Modifier.width(4.dp))
-                        Text(stringResource(if (module.remove) R.string.undo else R.string.uninstall))
+                    if (showUninstallLabel) {
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(if (module.remove) R.string.undo else R.string.uninstall),
+                            style = MaterialTheme.typography.button,
+                        )
                     }
                 }
             }
@@ -662,17 +712,23 @@ private fun Md2ModuleActionChip(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
+    val shape = RoundedCornerShape(4.dp)
+    val accent = MaterialTheme.colors.primary
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(4.dp))
+            .defaultMinSize(minWidth = 44.dp, minHeight = 36.dp)
+            .clip(shape)
+            .background(accent.copy(alpha = 0.06f))
+            .border(BorderStroke(1.dp, accent.copy(alpha = 0.45f)), shape)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = if (showLabel) 12.dp else 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = MaterialTheme.colors.primary,
+            tint = accent,
             modifier = Modifier.size(18.dp),
         )
         if (showLabel) {
@@ -680,7 +736,7 @@ private fun Md2ModuleActionChip(
             Text(
                 text = label,
                 style = MaterialTheme.typography.button,
-                color = MaterialTheme.colors.primary,
+                color = accent,
             )
         }
     }
@@ -698,6 +754,7 @@ private fun Md2ModuleShortcutDialog(
     if (!show) return
     val context = LocalContext.current
     val resources = LocalResources.current
+    val ext = LocalMd2ExtendedColors.current
 
     fun copyShortcutUrl() {
         val url = shortcutState.buildShortcutUrl() ?: return
@@ -706,22 +763,31 @@ private fun Md2ModuleShortcutDialog(
         Toast.makeText(context, resources.getString(R.string.module_shortcut_scheme_copied), Toast.LENGTH_SHORT).show()
     }
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Md2DialogTitle(stringResource(R.string.module_shortcut_title)) },
-        text = {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(4.dp),
+            color = MaterialTheme.colors.surface,
+            contentColor = MaterialTheme.colors.onSurface,
+            elevation = 24.dp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(24.dp)
                     .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                Md2DialogTitle(stringResource(R.string.module_shortcut_title))
+
                 Box(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .padding(top = 4.dp)
                         .size(84.dp)
-                        .clip(RoundedCornerShape(16.dp)),
+                        .clip(RoundedCornerShape(16.dp))
+                        .border(BorderStroke(1.dp, ext.divider), RoundedCornerShape(16.dp)),
                 ) {
                     val preview = shortcutState.previewIcon
                     if (preview != null) {
@@ -735,6 +801,7 @@ private fun Md2ModuleShortcutDialog(
                         )
                     }
                 }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
@@ -744,11 +811,13 @@ private fun Md2ModuleShortcutDialog(
                         Text(stringResource(R.string.module_shortcut_icon_pick))
                     }
                     if (shortcutState.iconUri != shortcutState.defaultShortcutIconUri) {
+                        Spacer(Modifier.width(4.dp))
                         IconButton(onClick = shortcutState::resetIconToDefault) {
                             Icon(Icons.Outlined.Refresh, contentDescription = null)
                         }
                     }
                 }
+
                 OutlinedTextField(
                     value = shortcutState.nameField.text.toString(),
                     onValueChange = { shortcutState.nameField.edit { replace(0, length, it) } },
@@ -756,9 +825,11 @@ private fun Md2ModuleShortcutDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TextButton(onClick = ::copyShortcutUrl) {
                         Text(stringResource(R.string.module_shortcut_copy_scheme))
@@ -772,21 +843,27 @@ private fun Md2ModuleShortcutDialog(
                         }
                     }
                 }
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextButton(onClick = onDismiss) {
+                        Text(stringResource(android.R.string.cancel))
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = onConfirmShortcut) {
+                        Text(
+                            stringResource(
+                                if (shortcutState.hasExistingShortcut) R.string.module_update else android.R.string.ok
+                            )
+                        )
+                    }
+                }
             }
-        },
-        confirmButton = {
-            Button(onClick = onConfirmShortcut) {
-                Text(
-                    stringResource(
-                        if (shortcutState.hasExistingShortcut) R.string.module_update else android.R.string.ok
-                    )
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
-            }
-        },
-    )
+        }
+    }
 }

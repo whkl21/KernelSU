@@ -48,6 +48,7 @@ class MainActivityViewModel(
             pageScale = settingRepo.pageScale,
             enableNavigationBadge = settingRepo.enableNavigationBadge,
             enableSwipeDismiss = settingRepo.enableSwipeDismiss,
+            enablePagerSwipe = settingRepo.enablePagerSwipe,
             pagerInterceptionMode = settingRepo.pagerInterceptionMode,
             moduleDescriptionMaxLines = settingRepo.moduleDescriptionMaxLines,
             uiMode = UiMode.fromValue(settingRepo.uiMode),
@@ -64,6 +65,7 @@ class MainActivityViewModel(
             "module_description_max_lines",
             "enable_navigation_badge",
             "enable_swipe_dismiss",
+            "enable_pager_swipe",
             "pager_interception_mode",
             "ui_mode",
         )

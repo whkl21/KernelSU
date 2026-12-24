@@ -38,6 +38,7 @@ class SettingsViewModel(
             val keyColor = repo.keyColor
             val enablePredictiveBack = repo.enablePredictiveBack
             val enableSwipeDismiss = repo.enableSwipeDismiss
+            val enablePagerSwipe = repo.enablePagerSwipe
             val pagerInterceptionMode = repo.pagerInterceptionMode
             val enableNavigationBadge = repo.enableNavigationBadge
             val pageScale = repo.pageScale
@@ -97,6 +98,7 @@ class SettingsViewModel(
                     keyColor = keyColor,
                     enablePredictiveBack = enablePredictiveBack,
                     enableSwipeDismiss = enableSwipeDismiss,
+                    enablePagerSwipe = enablePagerSwipe,
                     pagerInterceptionMode = pagerInterceptionMode,
                     enableNavigationBadge = enableNavigationBadge,
                     pageScale = pageScale,
@@ -184,6 +186,11 @@ class SettingsViewModel(
     fun setEnableSwipeDismiss(enabled: Boolean) {
         repo.enableSwipeDismiss = enabled
         _uiState.update { it.copy(enableSwipeDismiss = enabled) }
+    }
+
+    fun setEnablePagerSwipe(enabled: Boolean) {
+        repo.enablePagerSwipe = enabled
+        _uiState.update { it.copy(enablePagerSwipe = enabled) }
     }
 
     fun setPagerInterceptionMode(mode: Int) {

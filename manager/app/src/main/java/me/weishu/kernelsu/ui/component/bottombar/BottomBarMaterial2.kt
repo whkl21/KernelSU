@@ -1,24 +1,33 @@
 package me.weishu.kernelsu.ui.component.bottombar
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
-import androidx.compose.material.Badge
-import androidx.compose.material.BadgedBox
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.BottomNavigation
 import androidx.compose.material.BottomNavigationItem
 import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.ui.LocalMainPagerState
 import me.weishu.kernelsu.ui.theme.LocalMd2ExtendedColors
@@ -78,29 +87,37 @@ internal fun Md2NavigationIconWithBadge(
     contentDescription: String?,
     badge: NavBadge?,
 ) {
-    if (badge != null) {
-        BadgedBox(
-            badge = {
-                when (badge.tone) {
-                    BadgeTone.Alert -> Badge(
-                        backgroundColor = MaterialTheme.colors.error,
-                        contentColor = MaterialTheme.colors.onError,
-                    ) {
-                        Text(badge.count.toString())
-                    }
-
-                    BadgeTone.Accent -> Badge(
-                        backgroundColor = MaterialTheme.colors.primary,
-                        contentColor = MaterialTheme.colors.onPrimary,
-                    ) {
-                        Text(badge.count.toString())
-                    }
-                }
+    Box(contentAlignment = Alignment.Center) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            modifier = Modifier.size(24.dp),
+        )
+        if (badge != null) {
+            val (bgColor, textColor) = when (badge.tone) {
+                BadgeTone.Alert -> MaterialTheme.colors.error to MaterialTheme.colors.onError
+                BadgeTone.Accent -> MaterialTheme.colors.primary to MaterialTheme.colors.onPrimary
             }
-        ) {
-            Icon(icon, contentDescription)
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 8.dp, y = (-3).dp)
+                    .defaultMinSize(minWidth = 16.dp, minHeight = 16.dp)
+                    .clip(CircleShape)
+                    .background(bgColor)
+                    .padding(horizontal = 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = badge.count.toString(),
+                    color = textColor,
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
         }
-    } else {
-        Icon(icon, contentDescription)
     }
 }

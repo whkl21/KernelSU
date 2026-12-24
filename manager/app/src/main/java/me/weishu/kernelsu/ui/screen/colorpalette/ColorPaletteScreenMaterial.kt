@@ -345,6 +345,15 @@ fun ColorPaletteScreenMaterial(
                             )
                         },
                         {
+                            SegmentedSwitchItem(
+                                icon = Icons.Rounded.ViewCarousel,
+                                title = stringResource(id = R.string.settings_enable_pager_swipe),
+                                summary = stringResource(id = R.string.settings_enable_pager_swipe_summary),
+                                checked = uiState.enablePagerSwipe,
+                                onCheckedChange = actions.onSetEnablePagerSwipe,
+                            )
+                        },
+                        {
                             SegmentedDropdownItem(
                                 icon = Icons.Rounded.ViewCarousel,
                                 title = stringResource(id = R.string.settings_pager_gesture_mode),
@@ -353,6 +362,7 @@ fun ColorPaletteScreenMaterial(
                                     stringResource(id = R.string.settings_pager_gesture_cross_axis),
                                 ),
                                 selectedIndex = uiState.pagerInterceptionMode,
+                                enabled = uiState.enablePagerSwipe,
                                 onItemSelected = actions.onSetPagerInterceptionMode,
                             )
                         },

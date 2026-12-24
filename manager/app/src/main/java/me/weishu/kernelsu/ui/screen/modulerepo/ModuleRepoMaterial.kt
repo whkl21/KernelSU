@@ -114,8 +114,8 @@ import me.weishu.kernelsu.ui.screen.module.ExpandableDescriptionText
 import me.weishu.kernelsu.ui.screen.scriptrun.lastRunText
 import me.weishu.kernelsu.ui.theme.LocalModuleDescriptionMaxLines
 import me.weishu.kernelsu.ui.util.isDownloadAvailable
+import me.weishu.kernelsu.ui.util.PagerNavigationSpringSpec
 import me.weishu.kernelsu.ui.util.rememberContentReady
-import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import java.text.NumberFormat
 
 @SuppressLint("LocalContextGetResourceValueCall")

@@ -42,14 +42,10 @@ fun ColorPaletteScreen() {
     val actions = ColorPaletteScreenActions(
         onBack = dropUnlessResumed { navigator.pop() },
         onSetThemeMode = viewModel::setThemeMode,
-        onSetMiuixMonet = viewModel::setMiuixMonet,
-        onSetMiuixPureBlack = viewModel::setMiuixPureBlack,
         onSetKeyColor = viewModel::setKeyColor,
         onSetColorMode = viewModel::setColorMode,
         onSetColorStyle = viewModel::setColorStyle,
         onSetColorSpec = viewModel::setColorSpec,
-        onSetEnableBlur = viewModel::setEnableBlur,
-        onSetEnableFloatingBottomBar = viewModel::setEnableFloatingBottomBar,
         onSetEnableNavigationBadge = viewModel::setEnableNavigationBadge,
         onSetEnablePredictiveBack = {
             viewModel.setEnablePredictiveBack(it)
@@ -63,7 +59,7 @@ fun ColorPaletteScreen() {
     )
 
     when (LocalUiMode.current) {
-        UiMode.Miuix -> ColorPaletteScreenMiuix(state, actions)
+        UiMode.Material2 -> ColorPaletteScreenMaterial2(state, actions)
         UiMode.Material -> ColorPaletteScreenMaterial(state, actions)
     }
 }

@@ -40,14 +40,14 @@ import me.weishu.kernelsu.ui.util.getSlotSuffix
 import me.weishu.kernelsu.ui.util.isAbDevice
 import me.weishu.kernelsu.ui.util.probeRemoteBootPartitions
 import me.weishu.kernelsu.ui.util.rootAvailable
-import top.yukonga.miuix.kmp.basic.SnackbarHostState as MiuixSnackbarHostState
+import androidx.compose.material.SnackbarHostState as Material2SnackbarHostState
 
 @Composable
 fun InstallScreen() {
     val navigator = LocalNavigator.current
     val context = LocalContext.current
     val snackbarHost = remember { SnackbarHostState() }
-    val miuixSnackbarHost = remember { MiuixSnackbarHostState() }
+    val material2SnackbarHost = remember { Material2SnackbarHostState() }
     val uiMode = LocalUiMode.current
     val scope = rememberCoroutineScope()
     val resources = LocalResources.current
@@ -115,7 +115,7 @@ fun InstallScreen() {
             if (uiMode == UiMode.Material) {
                 snackbarHost.showSnackbar(message)
             } else {
-                miuixSnackbarHost.showSnackbar(message)
+                material2SnackbarHost.showSnackbar(message)
             }
         }
     }
@@ -288,7 +288,7 @@ fun InstallScreen() {
     )
 
     when (LocalUiMode.current) {
-        UiMode.Miuix -> InstallScreenMiuix(state, actions, miuixSnackbarHost)
+        UiMode.Material2 -> InstallScreenMaterial2(state, actions, material2SnackbarHost)
         UiMode.Material -> InstallScreenMaterial(state, actions, snackbarHost)
     }
 }

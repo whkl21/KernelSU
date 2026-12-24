@@ -5,12 +5,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
-import top.yukonga.miuix.kmp.nav.core.NavBackStack
-import top.yukonga.miuix.kmp.nav.core.NavKey
-import top.yukonga.miuix.kmp.nav.core.rememberNavBackStack
 
 /**
- * Simple navigation helper that owns a miuix-nav back stack.
+ * Simple navigation helper that owns a Compose back stack.
  * Supports push/replace/pop/popUntil over the shared [NavBackStack].
  */
 @Suppress("unused")
@@ -21,11 +18,10 @@ class Navigator(
     private val resultBus = mutableMapOf<String, MutableSharedFlow<Any>>()
 
     /**
-     * Push a key onto the back stack, idempotently: a double tap pushing the same route value
-     * twice is a duplicate contentKey (rejected by the runtime), so skip keys already present.
+     * Push a key onto the back stack, idempotently: skip keys already present.
      * Routes needing multiple live instances carry unique values instead.
      */
-    fun push(key: NavKey) {
+    fun push(key: Route) {
         if (key !in backStack) {
             backStack.add(key)
         }
@@ -34,7 +30,7 @@ class Navigator(
     /**
      * Replace the top key, or push if the stack is empty.
      */
-    fun replace(key: NavKey) {
+    fun replace(key: Route) {
         if (backStack.isNotEmpty()) {
             backStack[backStack.lastIndex] = key
         } else {
@@ -45,7 +41,7 @@ class Navigator(
     /**
      * Replace the backstack with a new list of keys if the stack is not empty.
      */
-    fun replaceAll(keys: List<NavKey>) {
+    fun replaceAll(keys: List<Route>) {
         if (keys.isEmpty()) {
             return
         }
@@ -61,14 +57,14 @@ class Navigator(
      */
     fun pop() {
         if (backStack.size > 1) {
-            backStack.removeLastOrNull()
+            backStack.removeAt(backStack.lastIndex)
         }
     }
 
     /**
      * Pop until predicate matches the top key.
      */
-    fun popUntil(predicate: (NavKey) -> Boolean) {
+    fun popUntil(predicate: (Route) -> Boolean) {
         while (backStack.size > 1 && !predicate(backStack.last())) {
             backStack.removeAt(backStack.lastIndex)
         }
@@ -107,7 +103,7 @@ class Navigator(
     }
 
     /**
-     * Get current NavKey on the back stack.
+     * Get current Route on the back stack.
      */
     fun current() = backStack.lastOrNull()
 
@@ -124,7 +120,7 @@ class Navigator(
 
 @Composable
 fun rememberNavigator(startRoute: Route): Navigator {
-    val backStack = rememberNavBackStack<Route>(startRoute)
+    val backStack = rememberNavBackStack(startRoute)
     return androidx.compose.runtime.remember(backStack) { Navigator(backStack) }
 }
 

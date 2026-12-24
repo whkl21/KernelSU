@@ -193,6 +193,7 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
 
     implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.material2)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
@@ -230,13 +231,6 @@ dependencies {
 
     implementation(libs.hiddenapibypass)
 
-    implementation(libs.miuix.ui)
-    implementation(libs.miuix.icons.symbol)
-    implementation(libs.miuix.nav)
-    implementation(libs.miuix.preference)
-    implementation(libs.miuix.blur)
-    implementation(libs.miuix.glass)
-
     implementation(platform(libs.okhttp.bom))
     implementation(libs.okhttp)
 
@@ -257,6 +251,7 @@ dependencies {
 kotlin {
     compilerOptions {
         freeCompilerArgs.addAll(
+            "-opt-in=androidx.compose.material.ExperimentalMaterialApi",
             "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
             "-opt-in=androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
         )

@@ -47,7 +47,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.material.MaterialTheme as Material2Theme
 import java.io.OutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -94,7 +94,7 @@ class NativeDocumentTest {
             """.trimIndent())
         }
         compose.setContent {
-            CompositionLocalProvider(LocalUiMode provides UiMode.Miuix) {
+            CompositionLocalProvider(LocalUiMode provides UiMode.Material2) {
                 KernelSUTheme {
                     Readme(readme, baseUrl = "https://modules.kernelsu.org/")
                 }
@@ -233,7 +233,7 @@ class NativeDocumentTest {
             </picture></p>
         """.trimIndent()
         compose.setContent {
-            CompositionLocalProvider(LocalUiMode provides UiMode.Miuix) {
+            CompositionLocalProvider(LocalUiMode provides UiMode.Material2) {
                 KernelSUTheme {
                     Box(Modifier.width(260.dp)) {
                         NativeDocumentContent(readme, baseUrl = null) {}
@@ -280,7 +280,7 @@ class NativeDocumentTest {
               the logo. <a href="$target">Continue reading</a></p>
         """.trimIndent()
         compose.setContent {
-            CompositionLocalProvider(LocalUiMode provides UiMode.Miuix, LocalUriHandler provides uriHandler) {
+            CompositionLocalProvider(LocalUiMode provides UiMode.Material2, LocalUriHandler provides uriHandler) {
                 KernelSUTheme {
                     Box(Modifier.width(220.dp)) {
                         Readme(readme)
@@ -358,9 +358,9 @@ class NativeDocumentTest {
         val hash = "be576ed6b785ba35266b6c3e2fcdff2b641560e2"
         var surface = androidx.compose.ui.graphics.Color.Unspecified
         compose.setContent {
-            CompositionLocalProvider(LocalUiMode provides UiMode.Miuix) {
+            CompositionLocalProvider(LocalUiMode provides UiMode.Material2) {
                 KernelSUTheme {
-                    surface = MiuixTheme.colorScheme.surface
+                    surface = Material2Theme.colors.surface
                     Box(Modifier.width(240.dp).background(surface)) {
                         NativeDocumentContent("<p><code>$hash</code></p>", baseUrl = null) {}
                     }
@@ -524,7 +524,7 @@ class NativeDocumentTest {
 
     private fun setPagerDocument(html: String, width: Dp) {
         compose.setContent {
-            KernelSUTheme(uiMode = UiMode.Miuix) {
+            KernelSUTheme(uiMode = UiMode.Material2) {
                 HorizontalPager(rememberPagerState(pageCount = { 2 }), Modifier.width(width)) { page ->
                     if (page == 0) NativeDocumentContent(html, baseUrl = null) {}
                     else BasicText("Next page")

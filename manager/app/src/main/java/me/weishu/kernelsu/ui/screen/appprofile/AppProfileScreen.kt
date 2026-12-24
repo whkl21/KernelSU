@@ -132,16 +132,14 @@ fun AppProfileScreen(uid: Int) {
                     showMessage(failToUpdateAppProfile)
                 } else {
                     profile = profileToSave
-                    if (uiMode == UiMode.Material) {
-                        viewModel.loadAppList()
-                    }
+                    viewModel.loadAppList()
                 }
             }
         },
     )
 
     when (uiMode) {
-        UiMode.Miuix -> AppProfileScreenMiuix(
+        UiMode.Material2 -> AppProfileScreenMaterial2(
             state = state,
             actions = actions,
         )

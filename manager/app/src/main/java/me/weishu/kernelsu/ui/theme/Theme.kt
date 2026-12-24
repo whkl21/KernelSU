@@ -31,14 +31,7 @@ enum class ColorMode(val value: Int) {
     fun toNonMonetMode(): Int = when (this) {
         MONET_SYSTEM -> 0
         MONET_LIGHT -> 1
-        MONET_DARK, DARK_AMOLED -> 2
-        else -> value
-    }
-
-    fun toMonetMode(): Int = when (this) {
-        SYSTEM -> 3
-        LIGHT -> 4
-        DARK -> 5
+        MONET_DARK -> 2
         else -> value
     }
 }
@@ -61,7 +54,6 @@ data class AppSettings(
     val keyColor: Int,
     val paletteStyle: PaletteStyle,
     val colorSpec: ColorSpec.SpecVersion,
-    val miuixPureBlack: Boolean = false,
 )
 
 val PaletteStyle.supportsSpec2025: Boolean
@@ -80,22 +72,12 @@ fun ColorSpec.SpecVersion.effectiveFor(style: PaletteStyle): ColorSpec.SpecVersi
 
 object ThemeController {
     fun getAppSettings(repo: SettingsRepository = SettingsRepositoryImpl()): AppSettings {
-        val uiMode = repo.uiMode
-        var colorModeValue = repo.themeMode
-
-        if (uiMode == "miuix") {
-            val miuixMonet = repo.miuixMonet
-            val colorMode = ColorMode.fromValue(colorModeValue)
-            colorModeValue = if (!miuixMonet && colorMode.isMonet) {
-                colorMode.toNonMonetMode()
-            } else if (miuixMonet && !colorMode.isMonet) {
-                colorMode.toMonetMode()
-            } else {
-                colorModeValue
-            }
+        val rawColorMode = ColorMode.fromValue(repo.themeMode)
+        val colorMode = if (rawColorMode.isMonet && rawColorMode != ColorMode.DARK_AMOLED) {
+            ColorMode.fromValue(rawColorMode.toNonMonetMode())
+        } else {
+            rawColorMode
         }
-
-        val colorMode = ColorMode.fromValue(colorModeValue)
         val keyColor = repo.keyColor
         val paletteStyleStr = repo.colorStyle
         val paletteStyle = try {
@@ -110,7 +92,7 @@ object ThemeController {
             ColorSpec.SpecVersion.SPEC_2025
         }
 
-        return AppSettings(colorMode, keyColor, paletteStyle, colorSpec, repo.miuixPureBlack)
+        return AppSettings(colorMode, keyColor, paletteStyle, colorSpec)
     }
 }
 
@@ -120,9 +102,8 @@ fun KernelSUTheme(
     uiMode: UiMode = LocalUiMode.current,
     content: @Composable () -> Unit
 ) {
-
     when (uiMode) {
-        UiMode.Miuix -> MiuixKernelSUTheme(
+        UiMode.Material2 -> Material2KernelSUTheme(
             appSettings = appSettings,
             content = content
         )
@@ -145,11 +126,6 @@ fun isInDarkTheme(): Boolean {
 }
 
 val LocalColorMode = staticCompositionLocalOf { 0 }
-
-val LocalEnableBlur = staticCompositionLocalOf { false }
-
-val LocalEnableFloatingBottomBar = staticCompositionLocalOf { false }
-
 
 val LocalEnableNavigationBadge = staticCompositionLocalOf { true }
 

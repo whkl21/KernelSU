@@ -36,7 +36,7 @@ import me.weishu.kernelsu.ui.screen.executemoduleaction.ActionResultKind
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ActionResultNotice
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreenActions
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreenMaterial
-import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreenMiuix
+import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionScreenMaterial2
 import me.weishu.kernelsu.ui.screen.executemoduleaction.ExecuteModuleActionUiState
 import me.weishu.kernelsu.ui.screen.executemoduleaction.saveLog
 import me.weishu.kernelsu.ui.screen.flash.FlashIt
@@ -116,7 +116,7 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
             onClose = { navigator.pop() },
         )
         when (uiMode) {
-            UiMode.Miuix -> ExecuteModuleActionScreenMiuix(outputState, outputActions)
+            UiMode.Material2 -> ExecuteModuleActionScreenMaterial2(outputState, outputActions)
             UiMode.Material -> ExecuteModuleActionScreenMaterial(outputState, outputActions, snackbarHost)
         }
         return
@@ -140,7 +140,7 @@ fun ScriptRunScreen(arg: ScriptRunArg, onBackEnabledChange: (Boolean) -> Unit) {
     )
 
     when (uiMode) {
-        UiMode.Miuix -> ScriptRunScreenMiuix(state, actions)
+        UiMode.Material2 -> ScriptRunScreenMaterial2(state, actions)
         UiMode.Material -> ScriptRunScreenMaterial(state, actions)
     }
 }

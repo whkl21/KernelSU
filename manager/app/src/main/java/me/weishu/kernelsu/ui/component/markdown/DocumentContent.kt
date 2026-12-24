@@ -75,10 +75,11 @@ import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.registry.RegistryUrls
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.ui.theme.LocalMd2ExtendedColors
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.material.MaterialTheme as Material2Theme
 import java.net.URI
 import java.util.IdentityHashMap
 
@@ -310,11 +311,13 @@ private fun documentPalette(): DocumentPalette {
                 onSurfaceVariant, primary, outlineVariant, surfaceContainerHigh, surfaceContainerLow, dark,
             )
         }
-        UiMode.Miuix -> MiuixTheme.colorScheme.run {
+        UiMode.Material2 -> {
+            val colors = Material2Theme.colors
+            val ext = LocalMd2ExtendedColors.current
             DocumentPalette(
-                TextStyle(color = onSurface, fontSize = 15.sp, lineHeight = 23.sp),
-                onSurfaceVariantSummary, primary, outline.copy(alpha = 0.5f),
-                onSurface.copy(alpha = if (dark) 0.08f else 0.045f).compositeOver(surface), surfaceVariant, dark,
+                TextStyle(color = colors.onSurface, fontSize = 15.sp, lineHeight = 23.sp),
+                ext.secondaryText, colors.primary, ext.divider,
+                ext.subtleSurface, ext.cardColor, dark,
             )
         }
     }

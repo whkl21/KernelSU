@@ -1,6 +1,16 @@
 package me.weishu.kernelsu.ui.component.bottombar
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.pager.PagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -10,16 +20,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.util.shouldShowSplitPane
-import top.yukonga.miuix.kmp.blur.Backdrop
-import top.yukonga.miuix.kmp.blur.LayerBackdrop
-import top.yukonga.miuix.kmp.utils.springAnimateToPage
+import me.weishu.kernelsu.ui.util.springAnimateToPage
+
+enum class BottomBarDestination(
+    @get:StringRes val label: Int,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector,
+) {
+    Home(R.string.home, Icons.Filled.Home, Icons.Outlined.Home),
+    SuperUser(R.string.superuser, Icons.Filled.Shield, Icons.Outlined.Shield),
+    Module(R.string.module, Icons.Filled.Extension, Icons.Outlined.Extension),
+    Setting(R.string.settings, Icons.Filled.Settings, Icons.Outlined.Settings),
+}
 
 class MainPagerState(
     val pagerState: PagerState,
@@ -106,19 +127,15 @@ internal fun badgeFor(index: Int, state: NavigationBadgeState): NavBadge? = when
 }
 
 @Composable
-fun useNavigationRail(enableFloatingBottomBar: Boolean): Boolean {
-    return shouldShowSplitPane() && !(LocalUiMode.current == UiMode.Miuix && enableFloatingBottomBar)
-}
+fun useNavigationRail(): Boolean = shouldShowSplitPane()
 
 @Composable
 fun BottomBar(
-    blurBackdrop: LayerBackdrop?,
-    backdrop: Backdrop,
     navigationBadge: NavigationBadgeState,
     modifier: Modifier = Modifier,
 ) {
     when (LocalUiMode.current) {
-        UiMode.Miuix -> BottomBarMiuix(blurBackdrop, backdrop, navigationBadge, modifier)
+        UiMode.Material2 -> BottomBarMaterial2(navigationBadge, modifier)
         UiMode.Material -> BottomBarMaterial(navigationBadge)
     }
 }

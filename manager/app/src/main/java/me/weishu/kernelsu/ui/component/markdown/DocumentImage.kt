@@ -61,7 +61,7 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
 import org.jsoup.nodes.Element
-import top.yukonga.miuix.kmp.theme.MiuixTheme
+import androidx.compose.material.MaterialTheme as Material2Theme
 import java.io.IOException
 import java.net.URI
 import java.net.URISyntaxException
@@ -116,7 +116,7 @@ internal class DocumentImage internal constructor(
                 null -> if (alt.isNotBlank()) {
                     val color = when (LocalUiMode.current) {
                         UiMode.Material -> MaterialTheme.colorScheme.onSurface
-                        UiMode.Miuix -> MiuixTheme.colorScheme.onBackground
+                        UiMode.Material2 -> Material2Theme.colors.onSurface
                     }
                     BasicText(
                         text = alt,

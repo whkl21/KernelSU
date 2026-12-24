@@ -30,7 +30,8 @@ import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.theme.KernelSUTheme
 import me.weishu.kernelsu.ui.theme.ThemeController
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import androidx.compose.material.CircularProgressIndicator as Material2CircularProgressIndicator
+import androidx.compose.material.MaterialTheme as Material2Theme
 
 @SuppressLint("SetJavaScriptEnabled")
 class WebUIActivity : ComponentActivity() {
@@ -54,7 +55,7 @@ class WebUIActivity : ComponentActivity() {
 
             DisposableEffect(prefs) {
                 val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-                    if (key in listOf("color_mode", "key_color", "color_style", "color_spec", "miuix_pure_black")) {
+                    if (key in listOf("color_mode", "key_color", "color_style", "color_spec")) {
                         appSettings = ThemeController.getAppSettings()
                     } else if (key == "ui_mode") {
                         uiModeValue = settingsRepo.uiMode
@@ -118,12 +119,14 @@ private fun MainContent(activity: ComponentActivity, onFinish: () -> Unit) {
 @Composable
 private fun LoadingContent() {
     when (LocalUiMode.current) {
-        UiMode.Miuix -> {
+        UiMode.Material2 -> {
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Material2Theme.colors.background),
                 contentAlignment = Alignment.Center
             ) {
-                InfiniteProgressIndicator()
+                Material2CircularProgressIndicator()
             }
         }
 

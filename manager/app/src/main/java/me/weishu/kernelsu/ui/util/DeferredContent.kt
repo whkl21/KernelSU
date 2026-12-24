@@ -5,7 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
-import top.yukonga.miuix.kmp.nav.core.LocalNavTransitionScope
+import me.weishu.kernelsu.ui.navigation3.LocalNavTransitionScope
 
 /**
  * Returns true only after the navigation transition animation has completed

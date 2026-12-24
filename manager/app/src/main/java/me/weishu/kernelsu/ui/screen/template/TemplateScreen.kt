@@ -22,7 +22,7 @@ import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
 import me.weishu.kernelsu.ui.util.isNetworkAvailable
 import me.weishu.kernelsu.ui.viewmodel.TemplateViewModel
-import top.yukonga.miuix.kmp.basic.SnackbarHostState as MiuixSnackbarHostState
+import androidx.compose.material.SnackbarHostState as Material2SnackbarHostState
 
 @Composable
 fun AppProfileTemplateScreen() {
@@ -35,7 +35,7 @@ fun AppProfileTemplateScreen() {
     val scope = rememberCoroutineScope()
     val requestKey = "template_edit"
     val snackBarHost = remember { SnackbarHostState() }
-    val miuixSnackbarHost = remember { MiuixSnackbarHostState() }
+    val material2SnackbarHost = remember { Material2SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         if (screenState.templateList.isEmpty()) {
@@ -46,9 +46,7 @@ fun AppProfileTemplateScreen() {
     LaunchedEffect(Unit) {
         navigator.observeResult<Boolean>(requestKey).collect { success ->
             if (success) {
-                if (uiMode == UiMode.Miuix) {
-                    navigator.clearResult(requestKey)
-                }
+                navigator.clearResult(requestKey)
                 viewModel.fetchTemplates()
             }
         }
@@ -63,7 +61,7 @@ fun AppProfileTemplateScreen() {
             if (uiMode == UiMode.Material) {
                 snackBarHost.showSnackbar(message)
             } else {
-                miuixSnackbarHost.showSnackbar(message)
+                material2SnackbarHost.showSnackbar(message)
             }
         }
     }
@@ -109,36 +107,22 @@ fun AppProfileTemplateScreen() {
             }
         },
         onCreateTemplate = {
-            when (uiMode) {
-                UiMode.Miuix -> navigator.navigateForResult(
-                    Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false),
-                    requestKey,
-                )
-
-                UiMode.Material -> navigator.push(
-                    Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false)
-                )
-            }
+            navigator.push(
+                Route.TemplateEditor(TemplateViewModel.TemplateInfo(), false)
+            )
         },
         onOpenTemplate = { template ->
-            when (uiMode) {
-                UiMode.Miuix -> navigator.navigateForResult(
-                    Route.TemplateEditor(template, !template.local),
-                    requestKey,
-                )
-
-                UiMode.Material -> navigator.push(
-                    Route.TemplateEditor(template, !template.local)
-                )
-            }
+            navigator.push(
+                Route.TemplateEditor(template, !template.local)
+            )
         },
     )
 
     when (uiMode) {
-        UiMode.Miuix -> AppProfileTemplateScreenMiuix(
+        UiMode.Material2 -> AppProfileTemplateScreenMaterial2(
             state = uiState,
             actions = actions,
-            snackBarHost = miuixSnackbarHost,
+            snackBarHost = material2SnackbarHost,
         )
 
         UiMode.Material -> AppProfileTemplateScreenMaterial(

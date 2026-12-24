@@ -1,7 +1,5 @@
 package me.weishu.kernelsu.ui.component.markdown
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
-import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import androidx.compose.material.CircularProgressIndicator as Material2CircularProgressIndicator
 
 @Composable
 fun MarkdownContent(
@@ -28,12 +26,12 @@ fun MarkdownContent(
         content = content,
         baseUrl = restrictedBaseUrl,
         isMarkdown = isMarkdown,
-        modifier = if (uiMode == UiMode.Miuix) scroll.animateContentSize(tween(durationMillis = 300)) else scroll,
+        modifier = scroll,
     ) {
         Box(Modifier.fillMaxWidth().heightIn(min = 64.dp), contentAlignment = Alignment.Center) {
             when (uiMode) {
                 UiMode.Material -> LoadingIndicator()
-                UiMode.Miuix -> InfiniteProgressIndicator()
+                UiMode.Material2 -> Material2CircularProgressIndicator()
             }
         }
     }

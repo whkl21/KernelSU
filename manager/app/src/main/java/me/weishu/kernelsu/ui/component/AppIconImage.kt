@@ -25,8 +25,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.ui.LocalUiMode
 import me.weishu.kernelsu.ui.UiMode
+import me.weishu.kernelsu.ui.theme.LocalMd2ExtendedColors
 import me.weishu.kernelsu.ui.util.AppIconCache
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 
 private data class IconKey(val uid: Int, val packageName: String, val sourceDir: String?)
@@ -105,7 +105,7 @@ fun AppIconImage(
 private fun PlaceHolderBox(modifier: Modifier = Modifier) {
     val containerColor = when (LocalUiMode.current) {
         UiMode.Material -> MaterialTheme.colorScheme.secondaryContainer
-        UiMode.Miuix -> MiuixTheme.colorScheme.secondaryContainer
+        UiMode.Material2 -> LocalMd2ExtendedColors.current.subtleSurface
     }
 
     Box(

@@ -54,14 +54,6 @@ class SettingsRepositoryImpl : SettingsRepository {
         get() = prefs.getInt("color_mode", 0)
         set(value) = prefs.edit { putInt("color_mode", value) }
 
-    override var miuixMonet: Boolean
-        get() = prefs.getBoolean("miuix_monet", false)
-        set(value) = prefs.edit { putBoolean("miuix_monet", value) }
-
-    override var miuixPureBlack: Boolean
-        get() = prefs.getBoolean("miuix_pure_black", false)
-        set(value) = prefs.edit { putBoolean("miuix_pure_black", value) }
-
     override var keyColor: Int
         get() = prefs.getInt("key_color", 0)
         set(value) = prefs.edit { putInt("key_color", value) }
@@ -85,15 +77,6 @@ class SettingsRepositoryImpl : SettingsRepository {
     override var pagerInterceptionMode: Int
         get() = prefs.getInt("pager_interception_mode", 1).let { if (it == 1) 1 else 0 }
         set(value) = prefs.edit { putInt("pager_interception_mode", if (value == 1) 1 else 0) }
-
-    override var enableBlur: Boolean
-        get() = prefs.getBoolean("enable_blur", true)
-        set(value) = prefs.edit { putBoolean("enable_blur", value) }
-
-    override var enableFloatingBottomBar: Boolean
-        get() = prefs.getBoolean("enable_floating_bottom_bar", false)
-        set(value) = prefs.edit { putBoolean("enable_floating_bottom_bar", value) }
-
 
     override var enableNavigationBadge: Boolean
         get() = prefs.getBoolean("enable_navigation_badge", true)

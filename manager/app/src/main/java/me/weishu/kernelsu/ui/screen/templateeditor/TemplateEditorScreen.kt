@@ -25,7 +25,6 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
     val context = LocalContext.current
     val uiMode = LocalUiMode.current
     val isCreation = template.id.isBlank()
-    val autoSave = uiMode == UiMode.Miuix && !isCreation
 
     var currentTemplate by rememberSaveable { mutableStateOf(template) }
     var idErrorHint by remember { mutableStateOf("") }
@@ -47,11 +46,6 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
     }
 
     fun updateTemplate(updatedTemplate: TemplateViewModel.TemplateInfo) {
-        if (autoSave) {
-            if (!saveTemplate(updatedTemplate)) {
-                return
-            }
-        }
         currentTemplate = updatedTemplate
     }
 
@@ -64,20 +58,6 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
     )
 
     fun saveCurrentTemplate() {
-        if (uiMode == UiMode.Miuix) {
-            when (idCheck(currentTemplate.id)) {
-                1 -> {
-                    showToast(idConflictError)
-                    return
-                }
-
-                2 -> {
-                    showToast(idInvalidError)
-                    return
-                }
-            }
-        }
-
         if (saveTemplate(currentTemplate, isCreation)) {
             navigator.setResult("template_edit", true)
         } else {
@@ -129,7 +109,7 @@ fun TemplateEditorScreen(template: TemplateViewModel.TemplateInfo, readOnly: Boo
     )
 
     when (uiMode) {
-        UiMode.Miuix -> TemplateEditorScreenMiuix(
+        UiMode.Material2 -> TemplateEditorScreenMaterial2(
             state = uiState,
             actions = actions,
         )

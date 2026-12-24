@@ -306,7 +306,6 @@ private fun Md2WarningCard(
     Md2Card(
         backgroundColor = bg,
         contentColor = fg,
-        elevation = 1.dp,
         onClick = onClick,
     ) {
         Text(

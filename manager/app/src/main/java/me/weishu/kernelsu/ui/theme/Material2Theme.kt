@@ -216,7 +216,7 @@ private fun buildMaterial2Colors(
             appBarColor = primary,
             onAppBarColor = onPrimary,
             cardColor = Color.White,
-            cardBorder = Color(0x1F000000),
+            cardBorder = Color(0x14000000),
             subtleSurface = Color(0xFFECEFF1),
             secondaryText = Color(0xFF616161),
             divider = Color(0x1F000000),

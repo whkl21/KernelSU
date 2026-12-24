@@ -64,7 +64,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -266,35 +265,35 @@ fun Md2Card(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val clickModifier = when {
-        onLongClick != null -> Modifier
-            .clip(shape)
-            .combinedClickable(
-                enabled = enabled,
-                onClick = onClick ?: {},
-                onLongClick = onLongClick,
-                interactionSource = remember { MutableInteractionSource() },
-                indication = LocalIndication.current,
-            )
+        onLongClick != null -> Modifier.combinedClickable(
+            enabled = enabled,
+            onClick = onClick ?: {},
+            onLongClick = onLongClick,
+            interactionSource = remember { MutableInteractionSource() },
+            indication = LocalIndication.current,
+        )
 
-        onClick != null -> Modifier
-            .clip(shape)
-            .clickable(
-                enabled = enabled,
-                onClick = onClick,
-            )
+        onClick != null -> Modifier.clickable(
+            enabled = enabled,
+            onClick = onClick,
+        )
 
         else -> Modifier
     }
 
     Card(
-        modifier = modifier.then(clickModifier),
+        modifier = modifier,
         shape = shape,
         backgroundColor = backgroundColor,
         contentColor = contentColor,
         border = border,
         elevation = elevation,
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(clickModifier),
+        ) {
             content()
         }
     }

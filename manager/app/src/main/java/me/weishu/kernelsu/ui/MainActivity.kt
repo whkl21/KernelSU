@@ -273,7 +273,6 @@ class MainActivity : ComponentActivity() {
                             entry<Route.Home>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
                             entry<Route.SuperUser>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
                             entry<Route.Module>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
-                            entry<Route.Settings>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
                         }
                     }
 

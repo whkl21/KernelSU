@@ -29,8 +29,8 @@ import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
-import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SelectableDropdownMenuItem
@@ -150,7 +150,7 @@ fun AppProfileTemplateScreenMaterial(
             },
             state = pullToRefreshState,
             indicator = {
-                PullToRefreshDefaults.LoadingIndicator(
+                PullToRefreshDefaults.Indicator(
                     modifier = Modifier.align(Alignment.TopCenter),
                     isRefreshing = state.isRefreshing,
                     state = pullToRefreshState,
@@ -175,7 +175,7 @@ fun AppProfileTemplateScreenMaterial(
                             }
                         }
                     } else {
-                        LoadingIndicator()
+                        CircularProgressIndicator()
                     }
                 }
             } else {
@@ -268,7 +268,7 @@ private fun TopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null
 ) {
     val haptic = LocalHapticFeedback.current
-    LargeFlexibleTopAppBar(
+    TopAppBar(
         title = {
             Text(stringResource(R.string.settings_profile_template))
         },

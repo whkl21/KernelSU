@@ -1,10 +1,14 @@
 package me.weishu.kernelsu.ui.component.material
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -20,23 +23,20 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.colorScheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedListItem
-import androidx.compose.material3.SelectableDropdownMenuItem
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -45,88 +45,53 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
-import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.ui.component.rememberControlledTextFieldState
-import kotlin.math.roundToInt
-
-val LocalListItemShapes = compositionLocalOf<ListItemShapes?> { null }
-private val SegmentedOuterRadius = 16.dp
-private val SegmentedInnerRadius = 4.dp
-private const val SegmentedSpringStiffness = 800f
-private const val SegmentedSpringDamping = 0.9f
 
 @DslMarker
 annotation class SegmentedColumnDsl
 
 @Composable
-private fun defaultSegmentedColors(): ListItemColors = ListItemDefaults.segmentedColors(
-    containerColor = colorScheme.surfaceBright,
-    disabledContainerColor = colorScheme.surfaceBright,
-    supportingContentColor = colorScheme.onSurfaceVariant
+private fun defaultClassicListColors(): ListItemColors = ListItemDefaults.colors(
+    containerColor = Color.Transparent,
+    supportingColor = colorScheme.onSurfaceVariant,
 )
-
-@Composable
-private fun defaultSingleSegmentedShape(index: Int, count: Int): ListItemShapes {
-    val base = ListItemDefaults.segmentedShapes(index, count)
-    return if (count == 1) {
-        base.copy(shape = MaterialTheme.shapes.large)
-    } else {
-        base
-    }
-}
 
 @Composable
 fun SegmentedColumn(
     modifier: Modifier = Modifier,
     title: String = "",
-    visibleLen: Int = 0,
+    @Suppress("UNUSED_PARAMETER") visibleLen: Int = 0,
     content: List<@Composable () -> Unit>,
 ) {
     if (content.isEmpty()) return
 
-    Column(modifier = modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
         if (title.isNotEmpty()) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmallEmphasized,
+                style = MaterialTheme.typography.titleSmall,
                 color = colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)
             )
         }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            content.forEachIndexed { index, itemContent ->
-                CompositionLocalProvider(
-                    LocalListItemShapes provides defaultSingleSegmentedShape(
-                        index = index,
-                        count = if (visibleLen > 0) visibleLen else content.size
-                    ),
-                ) {
-                    itemContent()
-                }
-            }
+        content.forEach { itemContent ->
+            itemContent()
         }
     }
 }
@@ -159,95 +124,23 @@ fun SegmentedColumn(
     val entries = SegmentedColumnScope().apply(content).entries
     if (entries.isEmpty()) return
 
-    Column(modifier = modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
         if (title.isNotEmpty()) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmallEmphasized,
+                style = MaterialTheme.typography.titleSmall,
                 color = colorScheme.primary,
-                modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)
             )
         }
-
-        val floatSpring = spring<Float>(SegmentedSpringDamping, SegmentedSpringStiffness)
-        val dpSpring = spring<Dp>(SegmentedSpringDamping, SegmentedSpringStiffness)
-
-        val progresses = entries.mapIndexed { index, entry ->
+        entries.forEachIndexed { index, entry ->
             key(entry.key ?: index) {
-                animateFloatAsState(
-                    targetValue = if (entry.visible) 1f else 0f,
-                    animationSpec = floatSpring,
-                    label = "SegmentedProgress"
-                )
-            }
-        }
-
-        val firstVisible = entries.indexOfFirst { it.visible }
-        val lastVisible = entries.indexOfLast { it.visible }
-
-        Layout(
-            content = {
-                entries.forEachIndexed { index, entry ->
-                    key(entry.key ?: index) {
-                        val isFirst = if (firstVisible == -1) index == 0 else index == firstVisible
-                        val isLast = if (lastVisible == -1) index == entries.lastIndex else index == lastVisible
-
-                        val topRadius by animateDpAsState(
-                            if (isFirst) SegmentedOuterRadius else SegmentedInnerRadius,
-                            dpSpring, label = "SegmentedTopRadius"
-                        )
-                        val bottomRadius by animateDpAsState(
-                            if (isLast) SegmentedOuterRadius else SegmentedInnerRadius,
-                            dpSpring, label = "SegmentedBottomRadius"
-                        )
-                        val gap by animateDpAsState(
-                            if (isFirst) 0.dp else ListItemDefaults.SegmentedGap,
-                            dpSpring, label = "SegmentedGap"
-                        )
-
-                        val shape = RoundedCornerShape(
-                            topStart = topRadius, topEnd = topRadius,
-                            bottomStart = bottomRadius, bottomEnd = bottomRadius
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .zIndex(if (entry.visible) (entries.size - index).toFloat() else -index.toFloat())
-                                .graphicsLayer {
-                                    val progress = progresses[index].value.coerceAtLeast(0f)
-                                    clip = true
-                                    this.shape = object : Shape {
-                                        override fun createOutline(
-                                            size: Size,
-                                            layoutDirection: LayoutDirection,
-                                            density: Density,
-                                        ): Outline = Outline.Rectangle(Rect(0f, 0f, size.width, size.height * progress))
-                                    }
-                                    alpha = (progress * 1.5f).coerceIn(0f, 1f)
-                                }
-                        ) {
-                            CompositionLocalProvider(
-                                LocalListItemShapes provides ListItemDefaults.segmentedShapes(0, 1).copy(shape = shape)
-                            ) {
-                                Column(modifier = Modifier.padding(top = gap)) {
-                                    entry.content()
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        ) { measurables, constraints ->
-            val placeables = measurables.map { it.measure(constraints) }
-            val positions = IntArray(placeables.size)
-            var y = 0f
-            placeables.forEachIndexed { index, placeable ->
-                positions[index] = y.roundToInt()
-                y += placeable.height * progresses[index].value.coerceAtLeast(0f)
-            }
-            layout(constraints.maxWidth, y.roundToInt().coerceAtLeast(0)) {
-                placeables.forEachIndexed { index, placeable ->
-                    placeable.placeRelative(0, positions[index])
+                AnimatedVisibility(
+                    visible = entry.visible,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    entry.content()
                 }
             }
         }
@@ -256,14 +149,15 @@ fun SegmentedColumn(
 
 @Composable
 fun SegmentedItem(
-    index: Int,
-    count: Int,
+    @Suppress("UNUSED_PARAMETER") index: Int,
+    @Suppress("UNUSED_PARAMETER") count: Int,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(
-        LocalListItemShapes provides defaultSingleSegmentedShape(index, count),
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         content()
+        if (index < count - 1) {
+            HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.5f))
+        }
     }
 }
 
@@ -272,25 +166,19 @@ fun SegmentedItemContainer(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1)
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = colorScheme.surfaceBright,
-        shape = shapes.shape,
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            content()
-        }
+    Column(modifier = modifier.fillMaxWidth()) {
+        content()
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SegmentedListItem(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     enabled: Boolean = true,
-    colors: ListItemColors = defaultSegmentedColors(),
+    colors: ListItemColors = defaultClassicListColors(),
     interactionSource: MutableInteractionSource? = null,
     headlineContent: @Composable () -> Unit,
     overlineContent: @Composable (() -> Unit)? = null,
@@ -298,20 +186,33 @@ fun SegmentedListItem(
     leadingContent: @Composable (() -> Unit)? = null,
     trailingContent: @Composable (() -> Unit)? = null,
 ) {
-    SegmentedListItem(
-        onClick = onClick ?: {},
-        onLongClick = onLongClick,
-        enabled = enabled,
+    val clickModifier = when {
+        onLongClick != null -> Modifier.combinedClickable(
+            enabled = enabled,
+            onClick = onClick ?: {},
+            onLongClick = onLongClick,
+            interactionSource = interactionSource ?: remember { MutableInteractionSource() },
+        )
+
+        onClick != null -> Modifier.clickable(
+            enabled = enabled,
+            onClick = onClick,
+            interactionSource = interactionSource,
+        )
+
+        else -> Modifier
+    }
+
+    ListItem(
+        modifier = modifier
+            .then(clickModifier)
+            .alpha(if (enabled) 1f else 0.38f),
         colors = colors,
-        interactionSource = interactionSource,
-        shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1),
-        modifier = modifier,
-        leadingContent = leadingContent,
-        trailingContent = trailingContent,
+        headlineContent = headlineContent,
         overlineContent = overlineContent,
         supportingContent = supportingContent,
-        verticalAlignment = Alignment.CenterVertically,
-        content = headlineContent
+        leadingContent = leadingContent,
+        trailingContent = trailingContent,
     )
 }
 
@@ -321,7 +222,7 @@ fun SegmentedListItem(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: ListItemColors = defaultSegmentedColors(),
+    colors: ListItemColors = defaultClassicListColors(),
     interactionSource: MutableInteractionSource? = null,
     headlineContent: @Composable () -> Unit,
     overlineContent: @Composable (() -> Unit)? = null,
@@ -331,30 +232,27 @@ fun SegmentedListItem(
     onLongClick: (() -> Unit)? = null,
 ) {
     SegmentedListItem(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1),
         modifier = modifier,
+        onClick = { onCheckedChange(!checked) },
+        onLongClick = onLongClick,
         enabled = enabled,
         colors = colors,
         interactionSource = interactionSource,
-        leadingContent = leadingContent,
-        trailingContent = trailingContent,
+        headlineContent = headlineContent,
         overlineContent = overlineContent,
         supportingContent = supportingContent,
-        verticalAlignment = Alignment.CenterVertically,
-        onLongClick = onLongClick,
-        content = headlineContent
+        leadingContent = leadingContent,
+        trailingContent = trailingContent,
     )
 }
 
 @Composable
 fun SegmentedListItem(
-    selected: Boolean,
+    @Suppress("UNUSED_PARAMETER") selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    colors: ListItemColors = defaultSegmentedColors(),
+    colors: ListItemColors = defaultClassicListColors(),
     interactionSource: MutableInteractionSource? = null,
     headlineContent: @Composable () -> Unit,
     overlineContent: @Composable (() -> Unit)? = null,
@@ -364,20 +262,17 @@ fun SegmentedListItem(
     onLongClick: (() -> Unit)? = null,
 ) {
     SegmentedListItem(
-        selected = selected,
-        onClick = onClick,
-        shapes = LocalListItemShapes.current ?: ListItemDefaults.segmentedShapes(0, 1),
         modifier = modifier,
+        onClick = onClick,
+        onLongClick = onLongClick,
         enabled = enabled,
         colors = colors,
         interactionSource = interactionSource,
-        leadingContent = leadingContent,
-        trailingContent = trailingContent,
+        headlineContent = headlineContent,
         overlineContent = overlineContent,
         supportingContent = supportingContent,
-        verticalAlignment = Alignment.CenterVertically,
-        onLongClick = onLongClick,
-        content = headlineContent
+        leadingContent = leadingContent,
+        trailingContent = trailingContent,
     )
 }
 
@@ -386,7 +281,7 @@ fun SegmentedSwitchItem(
     icon: ImageVector? = null,
     title: String,
     summary: String? = null,
-    colors: ListItemColors = defaultSegmentedColors(),
+    colors: ListItemColors = defaultClassicListColors(),
     checked: Boolean,
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit,
@@ -422,7 +317,7 @@ fun SegmentedDropdownItem(
     title: String,
     summary: String? = null,
     items: List<String>,
-    colors: ListItemColors = defaultSegmentedColors(),
+    colors: ListItemColors = defaultClassicListColors(),
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     selectedIndex: Int,
@@ -468,9 +363,13 @@ fun SegmentedDropdownItem(
             anchorOffset = anchorOffset,
         ) {
             items.forEachIndexed { index, text ->
-                SelectableDropdownMenuItem(
-                    text = { Text(text) },
-                    selected = index == safeIndex,
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = text,
+                            color = if (index == safeIndex) colorScheme.primary else colorScheme.onSurface,
+                        )
+                    },
                     onClick = {
                         if (index in items.indices) {
                             haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
@@ -478,14 +377,16 @@ fun SegmentedDropdownItem(
                         }
                         expanded = false
                     },
-                    shapes = MenuDefaults.itemShape(index = index, count = items.size),
-                    selectedLeadingIcon = {
-                        Icon(
-                            Icons.Filled.Check,
-                            contentDescription = null,
-                            modifier = Modifier.size(MenuDefaults.LeadingIconSize),
-                        )
-                    },
+                    trailingIcon = if (index == safeIndex) {
+                        {
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = null,
+                                tint = colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    } else null,
                 )
             }
         }
@@ -496,7 +397,7 @@ fun SegmentedDropdownItem(
 fun SegmentedRadioItem(
     title: String,
     summary: String? = null,
-    colors: ListItemColors = defaultSegmentedColors(),
+    colors: ListItemColors = defaultClassicListColors(),
     selected: Boolean,
     enabled: Boolean = true,
     onClick: () -> Unit,
@@ -527,7 +428,7 @@ fun SegmentedRadioItem(
 fun SegmentedCheckboxItem(
     title: String,
     summary: String? = null,
-    colors: ListItemColors = defaultSegmentedColors(),
+    colors: ListItemColors = defaultClassicListColors(),
     checked: Boolean,
     enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit,
@@ -566,7 +467,7 @@ fun SegmentedTextField(
     onValueChange: (String) -> Unit,
     enabled: Boolean = true,
     readOnly: Boolean = false,
-    colors: ListItemColors = defaultSegmentedColors(),
+    colors: ListItemColors = defaultClassicListColors(),
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     lineLimits: TextFieldLineLimits = TextFieldLineLimits.Default,
@@ -596,7 +497,7 @@ fun SegmentedTextField(
         headlineContent = {
             Column {
                 if (label.isNotEmpty()) {
-                    Text(text = label, color = if (isError) colorScheme.error else colors.contentColor)
+                    Text(text = label, color = if (isError) colorScheme.error else colorScheme.onSurface)
                 }
                 BasicTextField(
                     state = field,
@@ -613,7 +514,7 @@ fun SegmentedTextField(
                     enabled = enabled,
                     readOnly = readOnly,
                     textStyle = textStyle.copy(
-                        colors.supportingContentColor,
+                        color = colorScheme.onSurfaceVariant,
                         fontSize = MaterialTheme.typography.bodyMedium.fontSize,
                         lineHeight = MaterialTheme.typography.bodyMedium.lineHeight
                     ),
@@ -626,7 +527,7 @@ fun SegmentedTextField(
                         Box(contentAlignment = Alignment.CenterStart) {
                             if (field.text.isEmpty() && placeholder != null) {
                                 CompositionLocalProvider(
-                                    LocalContentColor provides colors.supportingContentColor
+                                    LocalContentColor provides colorScheme.onSurfaceVariant
                                 ) {
                                     ProvideTextStyle(value = MaterialTheme.typography.bodyMedium) {
                                         placeholder()

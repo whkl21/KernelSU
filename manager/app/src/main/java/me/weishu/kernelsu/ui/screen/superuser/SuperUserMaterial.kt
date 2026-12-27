@@ -322,7 +322,7 @@ fun SuperUserPagerMaterial(
             },
             state = pullToRefreshState,
             indicator = {
-                PullToRefreshDefaults.LoadingIndicator(
+                PullToRefreshDefaults.Indicator(
                     modifier = Modifier.align(Alignment.TopCenter),
                     isRefreshing = uiState.isRefreshing,
                     state = pullToRefreshState,

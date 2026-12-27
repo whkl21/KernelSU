@@ -52,11 +52,11 @@ import androidx.compose.material.icons.rounded.Swipe
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.rememberTopAppBarState
@@ -115,7 +115,7 @@ fun ColorPaletteScreenMaterial(
     state: ColorPaletteUiState,
     actions: ColorPaletteScreenActions,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
     val uiState = state.uiState
     val currentColorMode = state.currentColorMode
     val currentKeyColor = uiState.keyColor
@@ -126,7 +126,7 @@ fun ColorPaletteScreenMaterial(
 
     ExpressiveScaffold(
         topBar = {
-            LargeFlexibleTopAppBar(
+            TopAppBar(
                 navigationIcon = {
                     TopBarBackButton(onClick = actions.onBack)
                 },
@@ -262,12 +262,10 @@ fun ColorPaletteScreenMaterial(
 
             item {
                 SegmentedColumn(
-                    modifier = Modifier.padding(horizontal = 16.dp),
                     content = listOf(
                         {
                             val styles = PaletteStyle.entries
                             SegmentedDropdownItem(
-                                icon = Icons.Rounded.Style,
                                 title = stringResource(R.string.settings_color_style),
                                 items = styles.map { it.name },
                                 selectedIndex = styles.indexOf(colorStyle),
@@ -281,7 +279,6 @@ fun ColorPaletteScreenMaterial(
                             val specs = if (isCmf) listOf(ColorSpec.SpecVersion.SPEC_2026)
                             else ColorSpec.SpecVersion.entries.filter { it != ColorSpec.SpecVersion.SPEC_2026 }
                             SegmentedDropdownItem(
-                                icon = Icons.Rounded.DesignServices,
                                 title = stringResource(R.string.settings_color_spec),
                                 items = specs.map { it.name },
                                 selectedIndex = specs.indexOf(colorSpec).coerceAtLeast(0),
@@ -297,11 +294,9 @@ fun ColorPaletteScreenMaterial(
 
             item {
                 SegmentedColumn(
-                    modifier = Modifier.padding(horizontal = 16.dp),
                     content = listOf(
                         {
                             SegmentedSwitchItem(
-                                icon = Icons.Rounded.Pin,
                                 title = stringResource(id = R.string.settings_navigation_badge),
                                 summary = stringResource(id = R.string.settings_navigation_badge_summary),
                                 checked = uiState.enableNavigationBadge,
@@ -315,11 +310,9 @@ fun ColorPaletteScreenMaterial(
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 item {
                     SegmentedColumn(
-                        modifier = Modifier.padding(horizontal = 16.dp),
                         content = listOf(
                             {
                                 SegmentedSwitchItem(
-                                    icon = Icons.AutoMirrored.Rounded.MenuOpen,
                                     title = stringResource(id = R.string.settings_enable_predictive_back),
                                     summary = stringResource(id = R.string.settings_enable_predictive_back_summary),
                                     checked = uiState.enablePredictiveBack,
@@ -333,11 +326,9 @@ fun ColorPaletteScreenMaterial(
 
             item {
                 SegmentedColumn(
-                    modifier = Modifier.padding(horizontal = 16.dp),
                     content = listOf(
                         {
                             SegmentedSwitchItem(
-                                icon = Icons.Rounded.Swipe,
                                 title = stringResource(id = R.string.settings_enable_swipe_dismiss),
                                 summary = stringResource(id = R.string.settings_enable_swipe_dismiss_summary),
                                 checked = uiState.enableSwipeDismiss,
@@ -346,7 +337,6 @@ fun ColorPaletteScreenMaterial(
                         },
                         {
                             SegmentedSwitchItem(
-                                icon = Icons.Rounded.ViewCarousel,
                                 title = stringResource(id = R.string.settings_enable_pager_swipe),
                                 summary = stringResource(id = R.string.settings_enable_pager_swipe_summary),
                                 checked = uiState.enablePagerSwipe,
@@ -355,7 +345,6 @@ fun ColorPaletteScreenMaterial(
                         },
                         {
                             SegmentedDropdownItem(
-                                icon = Icons.Rounded.ViewCarousel,
                                 title = stringResource(id = R.string.settings_pager_gesture_mode),
                                 items = listOf(
                                     stringResource(id = R.string.settings_pager_gesture_native),
@@ -385,12 +374,6 @@ fun ColorPaletteScreenMaterial(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                Icons.Rounded.AspectRatio,
-                                contentDescription = stringResource(id = R.string.settings_page_scale),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
                             Column(
                                 modifier = Modifier.weight(1f)
                             ) {
@@ -438,12 +421,6 @@ fun ColorPaletteScreenMaterial(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                Icons.Rounded.Description,
-                                contentDescription = stringResource(id = R.string.settings_module_description_max_lines),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
                             Column(
                                 modifier = Modifier.weight(1f)
                             ) {

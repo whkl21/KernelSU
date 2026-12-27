@@ -2,7 +2,7 @@ package me.weishu.kernelsu.ui.component.dialog
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,12 +33,12 @@ fun LoadingDialogMaterial(
             )
         ) {
             Surface(
-                modifier = Modifier.size(100.dp), shape = MaterialTheme.shapes.extraLarge
+                modifier = Modifier.size(100.dp), shape = MaterialTheme.shapes.large
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
                 ) {
-                    LoadingIndicator()
+                    CircularProgressIndicator()
                 }
             }
         }

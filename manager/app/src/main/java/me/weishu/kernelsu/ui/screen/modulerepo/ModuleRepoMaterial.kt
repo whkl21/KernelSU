@@ -53,8 +53,8 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
-import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SelectableDropdownMenuItem
@@ -237,7 +237,7 @@ fun ModuleRepoScreenMaterial(
                         }
                     }
                 } else {
-                    LoadingIndicator()
+                    CircularProgressIndicator()
                 }
             }
         }
@@ -262,7 +262,7 @@ fun ModuleRepoScreenMaterial(
                 },
                 state = pullToRefreshState,
                 indicator = {
-                    PullToRefreshDefaults.LoadingIndicator(
+                    PullToRefreshDefaults.Indicator(
                         modifier = Modifier.align(Alignment.TopCenter),
                         isRefreshing = state.isRefreshing,
                         state = pullToRefreshState,
@@ -493,7 +493,7 @@ fun ModuleRepoDetailScreenMaterial(
 
     ExpressiveScaffold(
         topBar = {
-            LargeFlexibleTopAppBar(
+            TopAppBar(
                 title = { Text(text = state.detail?.module?.moduleName ?: module.moduleName) },
                 navigationIcon = {
                     TopBarBackButton(onClick = actions.onBack)
@@ -618,7 +618,7 @@ private fun LazyItemScope.detailStatus(state: ModuleRepoDetailUiState, onRetry: 
 
         state.detail == null -> {
             Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
-                LoadingIndicator()
+                CircularProgressIndicator()
             }
         }
 
@@ -668,7 +668,7 @@ private fun ReadmePage(
         if (!detailStatus(state, onRetry) || detail == null) return@LazyDocumentColumn
         Box(Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
             when {
-                detail.readmeHtml != null -> LoadingIndicator()
+                detail.readmeHtml != null -> CircularProgressIndicator()
                 detail.readmeFailed -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = stringResource(R.string.module_repo_readme_failed),

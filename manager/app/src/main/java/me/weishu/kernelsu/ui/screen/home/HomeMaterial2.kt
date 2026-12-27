@@ -336,23 +336,22 @@ private fun Md2InfoCard(systemInfo: SystemInfo) {
     }
 
     val rows = listOf(
-        Triple(Icons.Filled.Tag, stringResource(R.string.home_manager_version), systemInfo.managerVersion),
-        Triple(Icons.Filled.DeveloperBoard, stringResource(R.string.home_kernel), systemInfo.kernelVersion),
-        Triple(Icons.Filled.Smartphone, stringResource(R.string.home_device_model), systemInfo.deviceModel),
-        Triple(Icons.Filled.Fingerprint, stringResource(R.string.home_fingerprint), systemInfo.fingerprint),
-        Triple(Icons.Filled.Security, stringResource(R.string.home_selinux_status), selinuxDisplay),
-        Triple(Icons.Filled.FilterList, stringResource(R.string.home_seccomp_status), seccompDisplay),
+        stringResource(R.string.home_manager_version) to systemInfo.managerVersion,
+        stringResource(R.string.home_kernel) to systemInfo.kernelVersion,
+        stringResource(R.string.home_device_model) to systemInfo.deviceModel,
+        stringResource(R.string.home_fingerprint) to systemInfo.fingerprint,
+        stringResource(R.string.home_selinux_status) to selinuxDisplay,
+        stringResource(R.string.home_seccomp_status) to seccompDisplay,
     )
 
     Md2Card(modifier = Modifier.fillMaxWidth()) {
-        rows.forEachIndexed { index, (icon, label, value) ->
+        rows.forEachIndexed { index, (label, value) ->
             Md2ListItem(
                 title = label,
                 summary = value,
-                icon = icon,
             )
             if (index < rows.lastIndex) {
-                Md2Divider(startIndent = 56.dp)
+                Md2Divider()
             }
         }
     }
@@ -365,15 +364,13 @@ private fun Md2SupportLinks(onOpenUrl: (String) -> Unit) {
         Md2ListItem(
             title = stringResource(R.string.home_support_title),
             summary = stringResource(R.string.home_support_content),
-            icon = Icons.Filled.VolunteerActivism,
             trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
             onClick = { onOpenUrl("https://patreon.com/weishu") },
         )
-        Md2Divider(startIndent = 56.dp)
+        Md2Divider()
         Md2ListItem(
             title = stringResource(R.string.home_learn_kernelsu),
             summary = stringResource(R.string.home_click_to_learn_kernelsu),
-            icon = Icons.AutoMirrored.Filled.MenuBook,
             trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
             onClick = { onOpenUrl(learnMoreUrl) },
         )

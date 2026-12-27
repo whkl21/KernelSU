@@ -203,7 +203,7 @@ fun SulogScreenMaterial(
             },
             state = pullToRefreshState,
             indicator = {
-                PullToRefreshDefaults.LoadingIndicator(
+                PullToRefreshDefaults.Indicator(
                     modifier = Modifier.align(Alignment.TopCenter),
                     isRefreshing = state.isLoading || state.isRefreshing,
                     state = pullToRefreshState,

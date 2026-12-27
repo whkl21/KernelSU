@@ -137,7 +137,7 @@ private fun LoadingContent() {
                     .background(MaterialTheme.colorScheme.background),
                 contentAlignment = Alignment.Center
             ) {
-                androidx.compose.material3.LoadingIndicator()
+                androidx.compose.material3.CircularProgressIndicator()
             }
         }
     }

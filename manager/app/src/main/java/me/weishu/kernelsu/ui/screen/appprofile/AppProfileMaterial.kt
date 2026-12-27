@@ -31,7 +31,7 @@ import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SelectableDropdownMenuItem
@@ -343,7 +343,7 @@ private fun TopBar(
     onRestartApp: (String, Int) -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    LargeFlexibleTopAppBar(
+    TopAppBar(
         title = { Text(stringResource(R.string.profile)) },
         navigationIcon = {
             TopBarBackButton(onClick = onBack)
@@ -359,7 +359,7 @@ private fun TopBar(
                         imageVector = Icons.Filled.MoreVert,
                         contentDescription = stringResource(id = R.string.settings)
                     )
-                    DropdownMenuPopup(
+                    androidx.compose.material3.DropdownMenu(
                         expanded = showDropdown,
                         onDismissRequest = { showDropdown = false }
                     ) {
@@ -368,19 +368,15 @@ private fun TopBar(
                             R.string.force_stop_app to onForceStopApp,
                             R.string.restart_app to onRestartApp,
                         )
-                        DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
-                            menuItems.forEachIndexed { index, (resId, action) ->
-                                SelectableDropdownMenuItem(
-                                    selected = false,
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                        showDropdown = false
-                                        action(packageName, userId)
-                                    },
-                                    text = { Text(stringResource(id = resId)) },
-                                    shapes = MenuDefaults.itemShape(index = index, count = menuItems.size),
-                                )
-                            }
+                        menuItems.forEach { (resId, action) ->
+                            androidx.compose.material3.DropdownMenuItem(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                    showDropdown = false
+                                    action(packageName, userId)
+                                },
+                                text = { Text(stringResource(id = resId)) },
+                            )
                         }
                     }
                 }
@@ -402,8 +398,8 @@ private fun ProfileBox(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            .padding(horizontal = 24.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         val options = listOf(
             Mode.Default to stringResource(R.string.profile_default),
@@ -411,27 +407,24 @@ private fun ProfileBox(
             Mode.Custom to stringResource(R.string.profile_custom),
         )
 
-        options.forEachIndexed { index, (m, label) ->
-            ExpressiveToggleButton(
-                checked = mode == m,
-                onCheckedChange = { checked ->
-                    if (checked && (m != Mode.Template || hasTemplate)) {
+        options.forEach { (m, label) ->
+            androidx.compose.material3.FilterChip(
+                selected = mode == m,
+                onClick = {
+                    if (m != Mode.Template || hasTemplate) {
                         haptic.performHapticFeedback(HapticFeedbackType.ContextClick)
                         onModeChange(m)
                     }
                 },
                 enabled = if (m == Mode.Template) hasTemplate else true,
-                modifier = Modifier
-                    .weight(1f)
-                    .semantics { role = Role.RadioButton },
-                shapes = when (index) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                label = {
+                    Text(
+                        text = label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 },
-            ) {
-                Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+            )
         }
     }
 }

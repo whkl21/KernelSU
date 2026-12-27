@@ -71,7 +71,6 @@ import me.weishu.kernelsu.ui.component.bottombar.NavigationBadgeState
 import me.weishu.kernelsu.ui.component.bottombar.NavigationRailMaterial
 import me.weishu.kernelsu.ui.component.bottombar.NavigationRailMaterial2
 import me.weishu.kernelsu.ui.component.bottombar.rememberMainPagerState
-import me.weishu.kernelsu.ui.component.bottombar.rememberMaterialNavigationRailState
 import me.weishu.kernelsu.ui.component.bottombar.useNavigationRail
 import me.weishu.kernelsu.ui.navigation3.IntentDispatcher
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
@@ -317,14 +316,7 @@ fun MainScreen(
     val useNavigationRail = useNavigationRail()
     val uiMode = LocalUiMode.current
     val isFullFeatured = Natives.isFullFeatured()
-    val materialRailState = if (useNavigationRail && uiMode == UiMode.Material && isFullFeatured) {
-        rememberMaterialNavigationRailState()
-    } else {
-        null
-    }
-    val railAnimating: (() -> Boolean)? = remember(materialRailState) {
-        materialRailState?.let { { it.isAnimating } }
-    }
+    val railAnimating: (() -> Boolean)? = null
     val pagerState = rememberPagerState(
         initialPage = if (isFullFeatured) initialPage else 0,
         pageCount = { if (isFullFeatured) MainPagerConfig.PAGE_COUNT else 1 },
@@ -439,11 +431,11 @@ fun MainScreen(
 
             when (uiMode) {
                 UiMode.Material -> androidx.compose.material3.Scaffold(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = MaterialTheme.colorScheme.background
                 ) {
                     Row {
-                        if (materialRailState != null) {
-                            NavigationRailMaterial(navigationBadge, materialRailState)
+                        if (isFullFeatured) {
+                            NavigationRailMaterial(navigationBadge)
                         }
                         Box(
                             modifier = Modifier
@@ -485,7 +477,7 @@ fun MainScreen(
             when (uiMode) {
                 UiMode.Material -> androidx.compose.material3.Scaffold(
                     bottomBar = bottomBar,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = MaterialTheme.colorScheme.background
                 ) { innerPadding ->
                     pagerContent(innerPadding.calculateBottomPadding())
                 }

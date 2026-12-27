@@ -184,7 +184,6 @@ fun ColorPaletteScreenMaterial2(
                     content = buildList {
                         add {
                             Md2SwitchItem(
-                                icon = Icons.Rounded.Pin,
                                 title = stringResource(R.string.settings_navigation_badge),
                                 summary = stringResource(R.string.settings_navigation_badge_summary),
                                 checked = uiState.enableNavigationBadge,
@@ -194,7 +193,6 @@ fun ColorPaletteScreenMaterial2(
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                             add {
                                 Md2SwitchItem(
-                                    icon = Icons.AutoMirrored.Rounded.MenuOpen,
                                     title = stringResource(R.string.settings_enable_predictive_back),
                                     summary = stringResource(R.string.settings_enable_predictive_back_summary),
                                     checked = uiState.enablePredictiveBack,
@@ -204,7 +202,6 @@ fun ColorPaletteScreenMaterial2(
                         }
                         add {
                             Md2SwitchItem(
-                                icon = Icons.Rounded.Swipe,
                                 title = stringResource(R.string.settings_enable_swipe_dismiss),
                                 summary = stringResource(R.string.settings_enable_swipe_dismiss_summary),
                                 checked = uiState.enableSwipeDismiss,
@@ -213,7 +210,6 @@ fun ColorPaletteScreenMaterial2(
                         }
                         add {
                             Md2SwitchItem(
-                                icon = Icons.Rounded.ViewCarousel,
                                 title = stringResource(R.string.settings_enable_pager_swipe),
                                 summary = stringResource(R.string.settings_enable_pager_swipe_summary),
                                 checked = uiState.enablePagerSwipe,
@@ -222,7 +218,6 @@ fun ColorPaletteScreenMaterial2(
                         }
                         add {
                             Md2DropdownItem(
-                                icon = Icons.Rounded.ViewCarousel,
                                 title = stringResource(R.string.settings_pager_gesture_mode),
                                 items = listOf(
                                     stringResource(R.string.settings_pager_gesture_native),
@@ -252,8 +247,6 @@ fun ColorPaletteScreenMaterial2(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(Icons.Rounded.AspectRatio, null, tint = ext.secondaryText)
-                            Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(stringResource(R.string.settings_page_scale), style = MaterialTheme.typography.subtitle1)
                                 Text(
@@ -296,8 +289,6 @@ fun ColorPaletteScreenMaterial2(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(Icons.Rounded.Description, null, tint = ext.secondaryText)
-                            Spacer(Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     stringResource(R.string.settings_module_description_max_lines),

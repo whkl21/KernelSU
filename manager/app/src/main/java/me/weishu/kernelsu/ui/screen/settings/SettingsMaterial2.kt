@@ -100,7 +100,6 @@ fun SettingPagerMaterial2(
                     content = listOf(
                         {
                             Md2SwitchItem(
-                                icon = Icons.Filled.SystemUpdate,
                                 title = stringResource(id = R.string.settings_check_update),
                                 summary = stringResource(id = R.string.settings_check_update_summary),
                                 checked = uiState.checkUpdate,
@@ -109,7 +108,6 @@ fun SettingPagerMaterial2(
                         },
                         {
                             Md2SwitchItem(
-                                icon = Icons.Filled.SystemUpdateAlt,
                                 title = stringResource(id = R.string.settings_module_check_update),
                                 summary = stringResource(id = R.string.settings_check_update_summary),
                                 checked = uiState.checkModuleUpdate,
@@ -124,7 +122,6 @@ fun SettingPagerMaterial2(
                 content = listOf(
                     {
                         Md2DropdownItem(
-                            icon = Icons.Filled.DisplaySettings,
                             title = stringResource(id = R.string.settings_ui_mode),
                             summary = stringResource(id = R.string.settings_ui_mode_summary),
                             items = UiMode.entries.map { it.displayName },
@@ -137,7 +134,6 @@ fun SettingPagerMaterial2(
                             onClick = actions.onOpenTheme,
                             title = stringResource(id = R.string.settings_theme),
                             summary = stringResource(id = R.string.settings_theme_summary),
-                            icon = Icons.Filled.Palette,
                             trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
                         )
                     },
@@ -151,7 +147,6 @@ fun SettingPagerMaterial2(
                             onClick = actions.onOpenProfileTemplate,
                             title = stringResource(id = R.string.settings_profile_template),
                             summary = stringResource(id = R.string.settings_profile_template_summary),
-                            icon = Icons.Filled.Description,
                             trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
                         )
                     }
@@ -175,7 +170,6 @@ fun SettingPagerMaterial2(
                                 else -> stringResource(id = R.string.settings_sucompat_summary)
                             }
                             Md2DropdownItem(
-                                icon = Icons.Filled.AdminPanelSettings,
                                 title = stringResource(id = R.string.settings_sucompat),
                                 summary = suSummary,
                                 items = suCompatModeItems,
@@ -192,7 +186,6 @@ fun SettingPagerMaterial2(
                                 else -> stringResource(id = R.string.settings_kernel_umount_summary)
                             }
                             Md2SwitchItem(
-                                icon = Icons.Filled.LayersClear,
                                 title = stringResource(id = R.string.settings_kernel_umount),
                                 summary = umountSummary,
                                 enabled = uiState.kernelUmountStatus == "supported",
@@ -208,7 +201,6 @@ fun SettingPagerMaterial2(
                                 else -> stringResource(id = R.string.settings_selinux_hide_summary)
                             }
                             Md2SwitchItem(
-                                icon = Icons.Filled.Security,
                                 title = stringResource(id = R.string.settings_selinux_hide),
                                 summary = selinuxHideSummary,
                                 enabled = uiState.selinuxHideStatus == "supported",
@@ -224,7 +216,6 @@ fun SettingPagerMaterial2(
                                 else -> stringResource(id = R.string.settings_sulog_summary)
                             }
                             Md2SwitchItem(
-                                icon = Icons.AutoMirrored.Filled.Article,
                                 title = stringResource(id = R.string.settings_sulog),
                                 summary = sulogSummary,
                                 enabled = uiState.sulogStatus == "supported",
@@ -240,7 +231,6 @@ fun SettingPagerMaterial2(
                                 else -> stringResource(id = R.string.settings_adb_root_summary)
                             }
                             Md2SwitchItem(
-                                icon = Icons.Filled.Adb,
                                 title = stringResource(id = R.string.settings_adb_root),
                                 summary = adbRootSummary,
                                 enabled = uiState.adbRootStatus == "supported",
@@ -256,7 +246,6 @@ fun SettingPagerMaterial2(
                                 else -> stringResource(id = R.string.settings_shell_su_adb_only_summary)
                             }
                             Md2SwitchItem(
-                                icon = Icons.Filled.VerifiedUser,
                                 title = stringResource(id = R.string.settings_shell_su_adb_only),
                                 summary = shellSuAdbOnlySummary,
                                 enabled = uiState.shellSuAdbOnlyStatus == "supported",
@@ -266,7 +255,6 @@ fun SettingPagerMaterial2(
                         },
                         {
                             Md2SwitchItem(
-                                icon = Icons.Filled.RestartAlt,
                                 title = stringResource(id = R.string.settings_soft_reboot),
                                 summary = stringResource(id = R.string.settings_soft_reboot_summary),
                                 enabled = !uiState.isLateLoadMode,
@@ -281,7 +269,6 @@ fun SettingPagerMaterial2(
                     content = listOf(
                         {
                             Md2SwitchItem(
-                                icon = Icons.AutoMirrored.Filled.Rule,
                                 title = stringResource(id = R.string.settings_umount_modules_default),
                                 summary = stringResource(id = R.string.settings_umount_modules_default_summary),
                                 checked = uiState.isDefaultUmountModules,
@@ -290,7 +277,6 @@ fun SettingPagerMaterial2(
                         },
                         {
                             Md2SwitchItem(
-                                icon = Icons.Filled.DeveloperMode,
                                 title = stringResource(id = R.string.enable_web_debugging),
                                 summary = stringResource(id = R.string.enable_web_debugging_summary),
                                 checked = uiState.enableWebDebugging,
@@ -299,7 +285,6 @@ fun SettingPagerMaterial2(
                         },
                         {
                             Md2SwitchItem(
-                                icon = Icons.Filled.FlashOn,
                                 title = stringResource(id = R.string.settings_auto_jailbreak),
                                 summary = stringResource(id = R.string.settings_auto_jailbreak_summary),
                                 enabled = uiState.isLateLoadMode,
@@ -318,7 +303,6 @@ fun SettingPagerMaterial2(
                             onClick = { showUninstallDialog.value = true },
                             enabled = !uiState.isLateLoadMode,
                             title = stringResource(id = R.string.settings_uninstall),
-                            icon = Icons.Filled.Delete,
                         )
                     }
                 )
@@ -330,14 +314,12 @@ fun SettingPagerMaterial2(
                         Md2ListItem(
                             onClick = { showLogDialog = true },
                             title = stringResource(id = R.string.send_log),
-                            icon = Icons.Filled.BugReport,
                         )
                     },
                     {
                         Md2ListItem(
                             onClick = actions.onOpenAbout,
                             title = stringResource(id = R.string.about),
-                            icon = Icons.Filled.Info,
                             trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
                         )
                     },

@@ -32,14 +32,13 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CheckableDropdownMenuItem
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -135,29 +134,23 @@ fun SulogScreenMaterial(
                             imageVector = Icons.Filled.FilterList,
                             contentDescription = stringResource(R.string.sulog_filter_title),
                         )
-                    }
-                    DropdownMenuPopup(
-                        expanded = showFilterMenu,
-                        onDismissRequest = { showFilterMenu = false },
-                    ) {
-                        val filters = SulogEventFilter.entries
-                        DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
-                            filters.forEachIndexed { index, filter ->
-                                CheckableDropdownMenuItem(
+                        DropdownMenu(
+                            expanded = showFilterMenu,
+                            onDismissRequest = { showFilterMenu = false },
+                        ) {
+                            SulogEventFilter.entries.forEach { filter ->
+                                DropdownMenuItem(
                                     text = { Text(sulogFilterLabel(filter)) },
-                                    checked = filter in state.selectedFilters,
-                                    checkedLeadingIcon = {
-                                        Icon(
-                                            Icons.Filled.Check,
-                                            modifier = Modifier.size(MenuDefaults.LeadingIconSize),
-                                            contentDescription = null,
+                                    trailingIcon = {
+                                        Checkbox(
+                                            checked = filter in state.selectedFilters,
+                                            onCheckedChange = null,
                                         )
                                     },
-                                    onCheckedChange = {
+                                    onClick = {
                                         haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
                                         actions.onToggleFilter(filter)
                                     },
-                                    shapes = MenuDefaults.itemShape(index = index, count = filters.size),
                                 )
                             }
                         }
@@ -305,7 +298,7 @@ private fun LazyListScope.sulogEntriesSection(
                                 entry.timestampText?.let {
                                     Text(
                                         it,
-                                        style = typography.labelMediumEmphasized,
+                                        style = typography.labelMedium,
                                         color = colorScheme.onSurfaceVariant,
                                     )
                                 }

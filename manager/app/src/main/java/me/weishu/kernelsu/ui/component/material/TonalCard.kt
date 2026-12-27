@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CardElevation
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.contentColorFor
@@ -26,6 +27,7 @@ fun TonalCard(
     containerColor: Color = MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp),
     contentColor: Color = contentColorFor(containerColor),
     shape: Shape = RoundedCornerShape(12.dp),
+    elevation: CardElevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
@@ -41,6 +43,7 @@ fun TonalCard(
             modifier = modifier,
             colors = colors,
             shape = shape,
+            elevation = elevation,
         ) {
             Box(
                 modifier = Modifier
@@ -63,6 +66,7 @@ fun TonalCard(
             enabled = enabled,
             colors = colors,
             shape = shape,
+            elevation = elevation,
             interactionSource = interactionSource,
         ) { content() }
 
@@ -70,6 +74,7 @@ fun TonalCard(
             modifier = modifier,
             colors = colors,
             shape = shape,
+            elevation = elevation,
         ) { content() }
     }
 }

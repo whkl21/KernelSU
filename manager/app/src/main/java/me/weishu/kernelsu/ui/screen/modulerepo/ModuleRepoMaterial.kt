@@ -46,18 +46,15 @@ import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -157,37 +154,40 @@ fun ModuleRepoScreenMaterial(
                             contentDescription = stringResource(R.string.menu_sort)
                         )
 
-                        DropdownMenuPopup(expanded = showSortMenu, onDismissRequest = {
-                            showSortMenu = false
-                        }) {
+                        DropdownMenu(
+                            expanded = showSortMenu,
+                            onDismissRequest = { showSortMenu = false }
+                        ) {
                             val sortOptions = listOf(
                                 RepoSort.UPDATED to R.string.module_repos_sort_updated,
                                 RepoSort.NAME to R.string.module_repos_sort_name,
                                 RepoSort.STARS to R.string.module_repos_sort_stars,
                             )
-                            DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
-                                sortOptions.forEachIndexed { index, (order, resId) ->
-                                    SelectableDropdownMenuItem(
-                                        text = { Text(stringResource(resId)) },
-                                        selected = state.sortOrder == order,
-                                        onClick = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                            actions.onSetSortOrder(order)
-                                            showSortMenu = false
-                                        },
-                                        shapes = MenuDefaults.itemShape(
-                                            index = index,
-                                            count = sortOptions.size
-                                        ),
-                                        selectedLeadingIcon = {
+                            sortOptions.forEach { (order, resId) ->
+                                val isSelected = state.sortOrder == order
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = stringResource(resId),
+                                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    },
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                        actions.onSetSortOrder(order)
+                                        showSortMenu = false
+                                    },
+                                    trailingIcon = if (isSelected) {
+                                        {
                                             Icon(
                                                 Icons.Filled.Check,
                                                 contentDescription = null,
-                                                modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(18.dp),
                                             )
-                                        },
-                                    )
-                                }
+                                        }
+                                    } else null,
+                                )
                             }
                         }
                     }
@@ -866,7 +866,7 @@ private fun ReleaseZipSegmentedItem(
                         contentPadding = ButtonDefaults.TextButtonContentPadding
                     ) {
                         if (handle.isDownloading) {
-                            CircularWavyProgressIndicator(
+                            CircularProgressIndicator(
                                 progress = { handle.progress / 100f },
                                 modifier = Modifier.size(20.dp),
                             )

@@ -278,7 +278,7 @@ class MainActivity : ComponentActivity() {
 
                     when (uiMode) {
                         UiMode.Material -> androidx.compose.material3.Scaffold(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
+                            containerColor = MaterialTheme.colorScheme.background
                         ) {
                             IntentDispatcher(intentChannel = intentChannel)
                             navDisplay()

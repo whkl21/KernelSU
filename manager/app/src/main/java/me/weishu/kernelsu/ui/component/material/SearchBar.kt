@@ -153,12 +153,7 @@ fun SearchAppBar(
                 leadingIcon = {
                     if (isSearchExpanded) {
                         IconButton(
-                            modifier = Modifier.padding(end = 8.dp),
                             onClick = { collapseAndClear() },
-                            colors = IconButtonDefaults.iconButtonColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
                         ) {
                             Icon(Icons.AutoMirrored.Rounded.ArrowBack, null)
                         }

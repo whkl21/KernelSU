@@ -25,18 +25,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.SelectableDropdownMenuItem
-import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -126,7 +124,7 @@ fun AppProfileTemplateScreenMaterial(
         },
         snackbarHost = { SnackBarHost(hostState = snackBarHost) },
         floatingActionButton = {
-            SmallExtendedFloatingActionButton(
+            ExtendedFloatingActionButton(
                 expanded = fabExpanded,
                 onClick = actions.onCreateTemplate,
                 icon = { Icon(Icons.Filled.Add, null) },
@@ -284,7 +282,7 @@ private fun TopBar(
                     imageVector = Icons.Filled.ContentCopy,
                     contentDescription = stringResource(id = R.string.app_profile_import_export)
                 )
-                DropdownMenuPopup(
+                DropdownMenu(
                     expanded = showDropdown,
                     onDismissRequest = { showDropdown = false }
                 ) {
@@ -292,19 +290,15 @@ private fun TopBar(
                         R.string.app_profile_import_from_clipboard to onImport,
                         R.string.app_profile_export_to_clipboard to onExport,
                     )
-                    DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
-                        menuItems.forEachIndexed { index, (resId, action) ->
-                            SelectableDropdownMenuItem(
-                                selected = false,
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                    action()
-                                    showDropdown = false
-                                },
-                                text = { Text(stringResource(id = resId)) },
-                                shapes = MenuDefaults.itemShape(index = index, count = menuItems.size),
-                            )
-                        }
+                    menuItems.forEach { (resId, action) ->
+                        DropdownMenuItem(
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                action()
+                                showDropdown = false
+                            },
+                            text = { Text(stringResource(id = resId)) },
+                        )
                     }
                 }
             }

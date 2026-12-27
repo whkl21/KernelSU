@@ -27,10 +27,10 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallExtendedFloatingActionButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -113,7 +113,7 @@ fun ExecuteModuleActionScreenMaterial(
         },
         floatingActionButton = {
             if (state.isComplete) {
-                SmallExtendedFloatingActionButton(
+                ExtendedFloatingActionButton(
                     onClick = actions.onClose,
                     expanded = fabExpanded,
                     icon = { Icon(Icons.Filled.Close, null) },

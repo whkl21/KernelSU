@@ -27,16 +27,15 @@ import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.CheckableDropdownMenuItem
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme.colorScheme
-import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -126,7 +125,7 @@ fun SuperUserPagerMaterial(
                             contentDescription = stringResource(R.string.menu_sort)
                         )
 
-                        DropdownMenuPopup(
+                        DropdownMenu(
                             expanded = showSortMenu,
                             onDismissRequest = { showSortMenu = false }
                         ) {
@@ -138,55 +137,49 @@ fun SuperUserPagerMaterial(
                             )
                             val sortConfig = uiState.sortConfig
 
-                            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 0, count = 2)) {
-                                sortEntries.forEachIndexed { index, (type, resId) ->
-                                    SelectableDropdownMenuItem(
-                                        text = { Text(stringResource(resId)) },
-                                        selected = sortConfig.sortType == type,
-                                        selectedLeadingIcon = {
+                            sortEntries.forEach { (type, resId) ->
+                                val isSelected = sortConfig.sortType == type
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = stringResource(resId),
+                                            color = if (isSelected) colorScheme.primary else colorScheme.onSurface,
+                                        )
+                                    },
+                                    trailingIcon = if (isSelected) {
+                                        {
                                             Icon(
                                                 Icons.Filled.Check,
                                                 contentDescription = null,
-                                                modifier = Modifier.size(MenuDefaults.LeadingIconSize),
+                                                tint = colorScheme.primary,
+                                                modifier = Modifier.size(18.dp),
                                             )
-                                        },
-                                        onClick = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                            actions.onUpdateSortConfig(sortConfig.withType(type))
-                                            showSortMenu = false
-                                        },
-                                        shapes = MenuDefaults.itemShape(
-                                            index = index,
-                                            count = sortEntries.size
-                                        ),
-                                    )
-                                }
-                            }
-
-                            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-
-                            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 1, count = 2)) {
-                                CheckableDropdownMenuItem(
-                                    text = { Text(stringResource(R.string.sort_reverse)) },
-                                    checked = sortConfig.reversed,
-                                    checkedLeadingIcon = {
-                                        Icon(
-                                            Icons.Filled.Check,
-                                            modifier = Modifier.size(MenuDefaults.LeadingIconSize),
-                                            contentDescription = null,
-                                        )
-                                    },
-                                    onCheckedChange = {
+                                        }
+                                    } else null,
+                                    onClick = {
                                         haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                        actions.onUpdateSortConfig(sortConfig.toggleReversed())
+                                        actions.onUpdateSortConfig(sortConfig.withType(type))
                                         showSortMenu = false
                                     },
-                                    shapes = MenuDefaults.itemShape(
-                                        index = 0,
-                                        count = 1
-                                    ),
                                 )
                             }
+
+                            HorizontalDivider()
+
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.sort_reverse)) },
+                                trailingIcon = {
+                                    Checkbox(
+                                        checked = sortConfig.reversed,
+                                        onCheckedChange = null,
+                                    )
+                                },
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                    actions.onUpdateSortConfig(sortConfig.toggleReversed())
+                                    showSortMenu = false
+                                },
+                            )
                         }
                     }
 
@@ -198,48 +191,39 @@ fun SuperUserPagerMaterial(
                             contentDescription = stringResource(id = R.string.settings)
                         )
 
-                        DropdownMenuPopup(
+                        DropdownMenu(
                             expanded = showDropdown,
                             onDismissRequest = { showDropdown = false }
                         ) {
-                            val filterCount = if (uiState.userIds.size > 1) 2 else 1
-                            DropdownMenuGroup(shapes = MenuDefaults.groupShapes()) {
-                                CheckableDropdownMenuItem(
-                                    text = { Text(stringResource(R.string.show_system_apps)) },
-                                    checked = uiState.showSystemApps,
-                                    checkedLeadingIcon = {
-                                        Icon(
-                                            Icons.Filled.Check,
-                                            modifier = Modifier.size(MenuDefaults.LeadingIconSize),
-                                            contentDescription = null,
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.show_system_apps)) },
+                                trailingIcon = {
+                                    Checkbox(
+                                        checked = uiState.showSystemApps,
+                                        onCheckedChange = null,
+                                    )
+                                },
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
+                                    actions.onToggleShowSystemApps()
+                                    showDropdown = false
+                                },
+                            )
+                            if (uiState.userIds.size > 1) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.show_only_primary_user_apps)) },
+                                    trailingIcon = {
+                                        Checkbox(
+                                            checked = uiState.showOnlyPrimaryUserApps,
+                                            onCheckedChange = null,
                                         )
                                     },
-                                    onCheckedChange = {
+                                    onClick = {
                                         haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                        actions.onToggleShowSystemApps()
+                                        actions.onToggleShowOnlyPrimaryUserApps()
                                         showDropdown = false
                                     },
-                                    shapes = MenuDefaults.itemShape(index = 0, count = filterCount),
                                 )
-                                if (uiState.userIds.size > 1) {
-                                    CheckableDropdownMenuItem(
-                                        text = { Text(stringResource(R.string.show_only_primary_user_apps)) },
-                                        checked = uiState.showOnlyPrimaryUserApps,
-                                        checkedLeadingIcon = {
-                                            Icon(
-                                                Icons.Filled.Check,
-                                                modifier = Modifier.size(MenuDefaults.LeadingIconSize),
-                                                contentDescription = null,
-                                            )
-                                        },
-                                        onCheckedChange = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.VirtualKey)
-                                            actions.onToggleShowOnlyPrimaryUserApps()
-                                            showDropdown = false
-                                        },
-                                        shapes = MenuDefaults.itemShape(index = 1, count = filterCount),
-                                    )
-                                }
                             }
                         }
                     }

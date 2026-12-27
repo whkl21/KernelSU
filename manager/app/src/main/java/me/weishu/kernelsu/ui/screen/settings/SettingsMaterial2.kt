@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.KsuIsValid
+import me.weishu.kernelsu.ui.component.material2.Md2BackButton
 import me.weishu.kernelsu.ui.component.material2.Md2CardGroup
 import me.weishu.kernelsu.ui.component.material2.Md2DropdownItem
 import me.weishu.kernelsu.ui.component.material2.Md2ListItem
@@ -81,7 +82,10 @@ fun SettingPagerMaterial2(
     Md2Scaffold(
         scaffoldState = scaffoldState,
         topBar = {
-            Md2TopAppBar(title = { Text(stringResource(R.string.settings)) })
+            Md2TopAppBar(
+                navigationIcon = { Md2BackButton(onClick = actions.onBack) },
+                title = { Text(stringResource(R.string.settings)) },
+            )
         },
         snackbarHost = {
             SnackbarHost(hostState = snackBarHost, modifier = Modifier.padding(bottom = bottomInnerPadding))

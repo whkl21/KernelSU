@@ -37,13 +37,6 @@ internal fun NavigationRailMaterial(
 ) {
     val mainPagerState = LocalMainPagerState.current
 
-    val items = listOf(
-        Triple(R.string.home, Icons.Filled.Home, Icons.Outlined.Home),
-        Triple(R.string.superuser, Icons.Filled.Shield, Icons.Outlined.Shield),
-        Triple(R.string.module, Icons.Filled.Extension, Icons.Outlined.Extension),
-        Triple(R.string.settings, Icons.Filled.Settings, Icons.Outlined.Settings)
-    )
-
     NavigationRail(
         modifier = modifier.fillMaxHeight(),
         containerColor = MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp),
@@ -52,7 +45,7 @@ internal fun NavigationRailMaterial(
         ),
     ) {
         Spacer(Modifier.weight(1f))
-        items.forEachIndexed { index, (label, selectedIcon, unselectedIcon) ->
+        BottomBarDestination.entries.forEachIndexed { index, destination ->
             val selected = mainPagerState.selectedPage == index
             NavigationRailItem(
                 selected = selected,
@@ -64,14 +57,14 @@ internal fun NavigationRailMaterial(
                 },
                 icon = {
                     NavigationIconWithBadge(
-                        icon = if (selected) selectedIcon else unselectedIcon,
-                        contentDescription = stringResource(label),
+                        icon = if (selected) destination.selectedIcon else destination.unselectedIcon,
+                        contentDescription = stringResource(destination.label),
                         badge = badgeFor(index, navigationBadge),
                     )
                 },
                 label = {
                     Text(
-                        stringResource(label),
+                        stringResource(destination.label),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

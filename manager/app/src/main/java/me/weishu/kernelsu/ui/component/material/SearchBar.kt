@@ -179,32 +179,24 @@ fun SearchAppBar(
         }
     }
 
-    Surface(color = MaterialTheme.colorScheme.background) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            TopAppBar(
-                title = title,
-                colors = expressiveTopAppBarColors(),
-                navigationIcon = { if (navigationIcon != null) navigationIcon() },
-                actions = { if (actions != null) actions() },
-                windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
-                scrollBehavior = scrollBehavior
-            )
-
-            SearchBar(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 12.dp),
-
-                state = searchBarState,
-                inputField = inputField,
-                colors = SearchBarDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
-            )
-        }
-    }
+    TopAppBar(
+        title = title,
+        colors = expressiveTopAppBarColors(),
+        navigationIcon = { if (navigationIcon != null) navigationIcon() },
+        actions = {
+            IconButton(
+                onClick = { scope.launch { searchBarState.animateToExpanded() } }
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Search,
+                    contentDescription = null,
+                )
+            }
+            if (actions != null) actions()
+        },
+        windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+        scrollBehavior = scrollBehavior
+    )
 
     ExpandedFullScreenContainedSearchBar(
         state = searchBarState,

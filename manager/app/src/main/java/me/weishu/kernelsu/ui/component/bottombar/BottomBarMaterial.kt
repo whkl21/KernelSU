@@ -38,20 +38,13 @@ fun BottomBarMaterial(navigationBadge: NavigationBadgeState) {
 
     val mainPagerState = LocalMainPagerState.current
 
-    val items = listOf(
-        Triple(R.string.home, Icons.Filled.Home, Icons.Outlined.Home),
-        Triple(R.string.superuser, Icons.Filled.Shield, Icons.Outlined.Shield),
-        Triple(R.string.module, Icons.Filled.Extension, Icons.Outlined.Extension),
-        Triple(R.string.settings, Icons.Filled.Settings, Icons.Outlined.Settings)
-    )
-
     NavigationBar(
         tonalElevation = 8.dp,
         windowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout).only(
             WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
         )
     ) {
-        items.forEachIndexed { index, (label, selectedIcon, unselectedIcon) ->
+        BottomBarDestination.entries.forEachIndexed { index, destination ->
             val selected = mainPagerState.selectedPage == index
             NavigationBarItem(
                 selected = selected,
@@ -63,14 +56,14 @@ fun BottomBarMaterial(navigationBadge: NavigationBadgeState) {
                 },
                 icon = {
                     NavigationIconWithBadge(
-                        icon = if (selected) selectedIcon else unselectedIcon,
-                        contentDescription = stringResource(label),
+                        icon = if (selected) destination.selectedIcon else destination.unselectedIcon,
+                        contentDescription = stringResource(destination.label),
                         badge = badgeFor(index, navigationBadge),
                     )
                 },
                 label = {
                     Text(
-                        stringResource(label),
+                        stringResource(destination.label),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )

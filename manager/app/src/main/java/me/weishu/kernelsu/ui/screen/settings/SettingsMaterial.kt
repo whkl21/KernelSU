@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -65,7 +64,7 @@ fun SettingPagerMaterial(
 
     ExpressiveScaffold(
         topBar = {
-            TopBar(scrollBehavior = scrollBehavior)
+            TopBar(onBack = actions.onBack, scrollBehavior = scrollBehavior)
         },
         snackbarHost = { SnackBarHost(hostState = snackBarHost, modifier = Modifier.padding(bottom = bottomInnerPadding)) },
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
@@ -89,7 +88,6 @@ fun SettingPagerMaterial(
                     checked = uiState.checkModuleUpdate,
                     onCheckedChange = actions.onSetCheckModuleUpdate
                 )
-                HorizontalDivider()
             }
 
             SegmentedDropdownItem(
@@ -110,7 +108,6 @@ fun SettingPagerMaterial(
                     )
                 }
             )
-            HorizontalDivider()
 
             val profileTemplate = stringResource(id = R.string.settings_profile_template)
             KsuIsValid {
@@ -125,7 +122,6 @@ fun SettingPagerMaterial(
                         )
                     }
                 )
-                HorizontalDivider()
             }
 
             KsuIsValid {
@@ -227,7 +223,6 @@ fun SettingPagerMaterial(
                     checked = uiState.isLateLoadMode || uiState.useSoftReboot,
                     onCheckedChange = actions.onSetUseSoftReboot
                 )
-                HorizontalDivider()
 
                 SegmentedSwitchItem(
                     title = stringResource(id = R.string.settings_umount_modules_default),
@@ -248,7 +243,6 @@ fun SettingPagerMaterial(
                     checked = uiState.autoJailbreak,
                     onCheckedChange = actions.onSetAutoJailbreak
                 )
-                HorizontalDivider()
             }
 
             if (uiState.isLkmMode) {
@@ -257,7 +251,6 @@ fun SettingPagerMaterial(
                     enabled = !uiState.isLateLoadMode,
                     headlineContent = { Text(stringResource(id = R.string.settings_uninstall)) },
                 )
-                HorizontalDivider()
             }
 
             SegmentedListItem(
@@ -284,9 +277,13 @@ fun SettingPagerMaterial(
 
 @Composable
 private fun TopBar(
+    onBack: () -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null
 ) {
     TopAppBar(
+        navigationIcon = {
+            me.weishu.kernelsu.ui.component.material.TopBarBackButton(onClick = onBack)
+        },
         title = { Text(stringResource(R.string.settings)) },
         colors = expressiveTopAppBarColors(),
         windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),

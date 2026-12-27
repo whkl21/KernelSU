@@ -226,6 +226,10 @@ class MainActivity : ComponentActivity() {
                             }
                         ) {
                             entry<Route.Main>(swipeDismiss = swipeDismiss) { mainScreenEntry(it) }
+                            entry<Route.Settings>(swipeDismiss = swipeDismiss) {
+                                val navBarBottom = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
+                                SettingPager(navigator, navBarBottom, true)
+                            }
                             entry<Route.About>(swipeDismiss = swipeDismiss) { AboutScreen() }
                             entry<Route.Sulog>(swipeDismiss = swipeDismiss) { SulogScreen() }
                             entry<Route.ColorPalette>(swipeDismiss = swipeDismiss) { ColorPaletteScreen() }
@@ -418,7 +422,6 @@ fun MainScreen(
                         0 -> if (contentReady || isCurrentPage) HomePager(navController, bottomInnerPadding, isCurrentPage)
                         1 -> if (contentReady || isCurrentPage) SuperUserPager(navController, bottomInnerPadding, isCurrentPage)
                         2 -> if (contentReady || isCurrentPage) ModulePager(bottomInnerPadding, isCurrentPage, moduleViewModel)
-                        3 -> if (contentReady || isCurrentPage) SettingPager(navController, bottomInnerPadding, isCurrentPage)
                     }
                 }
             }

@@ -836,11 +836,41 @@ private fun ModuleItem(
             Spacer(modifier = Modifier.height(4.dp))
 
             Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val hasUpdate = updateUrl.isNotEmpty()
                 val actionButtonsEnabled = !module.remove && module.enabled
+
+                TextButton(
+                    modifier = Modifier.defaultMinSize(48.dp, 36.dp),
+                    onClick = onUninstallClicked,
+                    contentPadding = ButtonDefaults.TextButtonContentPadding
+                ) {
+                    Text(
+                        text = stringResource(if (module.remove) R.string.undo else R.string.uninstall),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+
+                AnimatedVisibility(
+                    visible = hasUpdate,
+                    enter = fadeIn(),
+                    exit = fadeOut()
+                ) {
+                    TextButton(
+                        modifier = Modifier.defaultMinSize(48.dp, 36.dp),
+                        enabled = !module.remove,
+                        onClick = onUpdate,
+                        contentPadding = ButtonDefaults.TextButtonContentPadding
+                    ) {
+                        Text(
+                            text = stringResource(R.string.module_update),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+                }
 
                 AnimatedVisibility(
                     visible = actionButtonsEnabled,
@@ -886,41 +916,6 @@ private fun ModuleItem(
                             }
                         }
                     }
-                }
-
-                Spacer(modifier = Modifier.weight(1f, true))
-
-                AnimatedVisibility(
-                    visible = hasUpdate,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
-                    Row {
-                        TextButton(
-                            modifier = Modifier.defaultMinSize(48.dp, 36.dp),
-                            enabled = !module.remove,
-                            onClick = onUpdate,
-                            contentPadding = ButtonDefaults.TextButtonContentPadding
-                        ) {
-                            Text(
-                                text = stringResource(R.string.module_update),
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                        }
-
-                        Spacer(Modifier.width(4.dp))
-                    }
-                }
-
-                TextButton(
-                    modifier = Modifier.defaultMinSize(48.dp, 36.dp),
-                    onClick = onUninstallClicked,
-                    contentPadding = ButtonDefaults.TextButtonContentPadding
-                ) {
-                    Text(
-                        text = stringResource(if (module.remove) R.string.undo else R.string.uninstall),
-                        style = MaterialTheme.typography.labelLarge
-                    )
                 }
             }
         }

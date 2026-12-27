@@ -3,13 +3,11 @@ package me.weishu.kernelsu.ui.component.bottombar
 import androidx.annotation.StringRes
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -38,8 +36,7 @@ enum class BottomBarDestination(
 ) {
     Home(R.string.home, Icons.Filled.Home, Icons.Outlined.Home),
     SuperUser(R.string.superuser, Icons.Filled.Shield, Icons.Outlined.Shield),
-    Module(R.string.module, Icons.Filled.Extension, Icons.Outlined.Extension),
-    Setting(R.string.settings, Icons.Filled.Settings, Icons.Outlined.Settings),
+    Module(R.string.module, Icons.Filled.Apps, Icons.Outlined.Apps),
 }
 
 class MainPagerState(

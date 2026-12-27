@@ -60,6 +60,7 @@ fun SettingPager(
         onSetAutoJailbreak = viewModel::setAutoJailbreak,
         onSetUseSoftReboot = viewModel::setUseSoftReboot,
         onOpenAbout = { navigator.push(Route.About) },
+        onBack = androidx.lifecycle.compose.dropUnlessResumed { navigator.pop() },
     )
 
     when (LocalUiMode.current) {

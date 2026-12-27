@@ -153,12 +153,7 @@ fun SegmentedItem(
     @Suppress("UNUSED_PARAMETER") count: Int,
     content: @Composable () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        content()
-        if (index < count - 1) {
-            HorizontalDivider(color = colorScheme.outlineVariant.copy(alpha = 0.5f))
-        }
-    }
+    content()
 }
 
 @Composable

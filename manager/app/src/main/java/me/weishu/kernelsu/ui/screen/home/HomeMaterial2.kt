@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.VolunteerActivism
@@ -68,7 +69,15 @@ fun HomePagerMaterial2(
         topBar = {
             Md2TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
-                actions = { RebootListPopup() },
+                actions = {
+                    RebootListPopup()
+                    androidx.compose.material.IconButton(onClick = actions.onSettingsClick) {
+                        Icon(
+                            imageVector = androidx.compose.material.icons.Icons.Filled.Settings,
+                            contentDescription = stringResource(R.string.settings),
+                        )
+                    }
+                },
             )
         },
     ) { innerPadding ->

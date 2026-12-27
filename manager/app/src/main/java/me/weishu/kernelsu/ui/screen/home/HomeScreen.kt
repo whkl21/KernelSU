@@ -60,6 +60,7 @@ fun HomePager(
                 }
             }
         },
+        onSettingsClick = { navigator.push(Route.Settings) },
     )
 
     when (LocalUiMode.current) {

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Warning
@@ -37,6 +38,7 @@ import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -66,7 +68,7 @@ fun HomePagerMaterial(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(rememberTopAppBarState())
 
     ExpressiveScaffold(
-        topBar = { TopBar(scrollBehavior = scrollBehavior) },
+        topBar = { TopBar(onSettingsClick = actions.onSettingsClick, scrollBehavior = scrollBehavior) },
         contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     ) { innerPadding ->
         Column(
@@ -164,11 +166,20 @@ private fun UpdateCard(
 
 @Composable
 private fun TopBar(
+    onSettingsClick: () -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null
 ) {
     TopAppBar(
         title = { Text(stringResource(R.string.app_name)) },
-        actions = { RebootListPopup() },
+        actions = {
+            RebootListPopup()
+            androidx.compose.material3.IconButton(onClick = onSettingsClick) {
+                Icon(
+                    imageVector = androidx.compose.material.icons.Icons.Filled.Settings,
+                    contentDescription = stringResource(R.string.settings),
+                )
+            }
+        },
         colors = expressiveTopAppBarColors(),
         windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
         scrollBehavior = scrollBehavior
@@ -182,6 +193,16 @@ private fun StatusCard(
 ) {
     val ksuActive = state.ksuVersion != null
     val notInstalled = !ksuActive && state.kernelVersion.isGKI()
+    val superuserCount by androidx.compose.runtime.produceState(initialValue = 0, key1 = ksuActive) {
+        value = if (ksuActive) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            me.weishu.kernelsu.ui.util.getSuperuserCount()
+        } else 0
+    }
+    val moduleCount by androidx.compose.runtime.produceState(initialValue = 0, key1 = ksuActive) {
+        value = if (ksuActive) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            me.weishu.kernelsu.ui.util.getModuleCount()
+        } else 0
+    }
 
     val containerColor = if (ksuActive) {
         MaterialTheme.colorScheme.secondaryContainer
@@ -238,18 +259,10 @@ private fun StatusCard(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = statusTitle,
+                        text = if (ksuActive && workingMode.isNotEmpty()) "$statusTitle <$workingMode>" else statusTitle,
                         style = MaterialTheme.typography.titleMedium,
                         color = contentColor,
                     )
-                    if (ksuActive && workingMode.isNotEmpty()) {
-                        Spacer(Modifier.width(8.dp))
-                        StatusTag(
-                            label = workingMode,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
-                            backgroundColor = MaterialTheme.colorScheme.primary
-                        )
-                    }
                     if (ksuActive && state.isSafeMode) {
                         Spacer(Modifier.width(8.dp))
                         StatusTag(
@@ -272,7 +285,7 @@ private fun StatusCard(
                         text = statusSummary,
                         modifier = Modifier.weight(1f, fill = false),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = contentColor.copy(alpha = 0.85f),
+                        color = contentColor,
                     )
                     if (state.showCustomLkmBadge) {
                         Spacer(Modifier.width(8.dp))
@@ -282,6 +295,18 @@ private fun StatusCard(
                             backgroundColor = MaterialTheme.colorScheme.tertiaryContainer,
                         )
                     }
+                }
+                if (ksuActive) {
+                    Text(
+                        text = stringResource(R.string.home_superuser_count, superuserCount),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = contentColor,
+                    )
+                    Text(
+                        text = stringResource(R.string.home_module_count, moduleCount),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = contentColor,
+                    )
                 }
             }
             if (notInstalled && state.isSELinuxPermissive) {

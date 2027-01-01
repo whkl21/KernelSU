@@ -16,12 +16,9 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
-import me.weishu.kernelsu.ui.theme.isInDarkTheme
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -30,28 +27,20 @@ fun TonalCard(
     containerColor: Color = MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp),
     contentColor: Color = contentColorFor(containerColor),
     shape: Shape = RoundedCornerShape(12.dp),
-    elevation: CardElevation = CardDefaults.elevatedCardElevation(defaultElevation = 0.dp),
+    elevation: CardElevation = CardDefaults.elevatedCardElevation(),
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     content: @Composable () -> Unit,
 ) {
-    val isDark = isInDarkTheme()
-    val shadowModifier = modifier.dropShadow(shape = shape) {
-        radius = 4.dp.toPx()
-        spread = 0f
-        offset = Offset(0f, 1.5.dp.toPx())
-        color = Color.Black
-        alpha = if (isDark) 0.36f else 0.16f
-    }
     val colors = CardDefaults.elevatedCardColors(
         containerColor = containerColor,
         contentColor = contentColor,
     )
     when {
         onLongClick != null -> ElevatedCard(
-            modifier = shadowModifier,
+            modifier = modifier,
             colors = colors,
             shape = shape,
             elevation = elevation,
@@ -73,7 +62,7 @@ fun TonalCard(
 
         onClick != null -> ElevatedCard(
             onClick = onClick,
-            modifier = shadowModifier,
+            modifier = modifier,
             enabled = enabled,
             colors = colors,
             shape = shape,
@@ -82,7 +71,7 @@ fun TonalCard(
         ) { content() }
 
         else -> ElevatedCard(
-            modifier = shadowModifier,
+            modifier = modifier,
             colors = colors,
             shape = shape,
             elevation = elevation,
